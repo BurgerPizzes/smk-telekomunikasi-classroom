@@ -634,3 +634,99 @@ Building a comprehensive Learning Management System (LMS) similar to Google Clas
 6. **Low: Email notifications** — Email service for announcements and reminders
 7. **Low: Dark mode audit** — Check all pages for light-mode-only colors
 8. **Low: Performance optimization** — Lazy loading for heavy components
+
+---
+
+## Phase 9: Critical Bug Fixes + Attendance Overhaul (Current)
+
+### Task ID: 30 - Critical Attendance API Fix
+
+**Root Cause Identified:** `db.attendance` was `undefined` — the Prisma client had not been regenerated after the Attendance model was added to the schema.
+
+**Fix:**
+- Ran `bun run db:push` which regenerated the Prisma Client with all models including Attendance
+- Restarted dev server to load the new Prisma client
+- Verified attendance GET API returns `[]` (200) instead of 500 error
+- Verified attendance POST API works correctly (creates records in database)
+
+**Also discovered Foreign Key constraint violation (P2003)** when testing with curl — the `markedById` must reference an actual user in the database. When using the UI, `user?.id` from the auth store provides the correct ID.
+
+### Task ID: 31 - Complete Attendance Page Overhaul
+
+**Major rewrite of `/src/components/lms/attendance-page.tsx`** — Split into two distinct views based on user role:
+
+#### 1. Student View (`StudentAttendanceView`)
+- **SVG Donut Chart** showing attendance percentage with green arc
+- **4 Stats Cards**: Hadir (green), Tidak Hadir (red), Terlambat (amber), Izin (blue)
+- **Class Filter** dropdown to filter by enrolled class
+- **Records Table** showing: date, class name, status badge, note, marked-by teacher
+- Fetches from `/api/attendance?studentId=${user.id}&classId=${selectedClassId}`
+- Read-only view — no marking buttons
+- Empty state with animated floating icon
+
+#### 2. Teacher/Admin View (`TeacherAdminView`)
+- **SVG Donut Chart** with attendance percentage display
+- **6 Stats Cards**: Total, Hadir, Tidak Hadir, Terlambat, Izin, Kehadiran percentage
+- **"Semua Hadir" button** for quick bulk marking
+- **Student List** with enhanced status buttons:
+  - **Present** button: marks directly (green gradient when active)
+  - **Absent/Late/Excused** buttons: opens note dialog before marking
+  - Active buttons show gradient background instead of just outline
+  - Note text displayed below student name when present
+- **Note Dialog** (`Dialog` component):
+  - Opens when clicking Absent/Late/Excused
+  - Shows status icon with gradient background
+  - Textarea for entering reason/note
+  - Save/Cancel buttons
+  - Note text pre-filled if editing existing record
+- **History View** with table format:
+  - Sticky header for scrolling
+  - Student avatar + name column
+  - Date, status badge, note, marked-by columns
+  - Max height 600px with overflow scroll
+- **Success toast** on every attendance save with status label
+- **Error handling** for API failures with descriptive messages
+
+#### Technical Improvements:
+- Used `useCallback` for `getStudentStatus` and `getStudentNote` to avoid stale closures
+- Used `handleStatusClick` to differentiate present (direct save) vs absent/late/excused (note dialog)
+- Added proper error response parsing in `handleMarkAttendance`
+- Added `gradient` property to `statusConfig` for colored button backgrounds
+
+### Task ID: 32 - Lint Verification
+- Ran `bun run lint` — passes clean with no errors
+- All components compile without TypeScript or ESLint errors
+
+---
+
+## Phase 9 Summary
+
+### Current Project Status Assessment
+- **Status**: Core functionality verified and working
+- **Critical Bug Fixed**: Attendance API now fully functional (was broken due to missing Prisma model)
+- **Attendance Page Overhauled**: Separate student/teacher views with donut charts and note dialogs
+- **Lint**: Passes clean
+- **Dev Server**: Running on port 3000
+
+### Completed Modifications:
+1. ✅ Fixed `db.attendance` undefined error (Prisma client regeneration)
+2. ✅ Overhauled Attendance page with role-based views
+3. ✅ Added SVG donut chart for attendance visualization
+4. ✅ Added note dialog for absent/late/excused marking
+5. ✅ Student view shows own records in read-only table format
+6. ✅ Teacher/admin view with enhanced marking workflow
+7. ✅ Lint passes clean
+
+### Verification Results:
+- ✅ Attendance GET API returns 200 with `[]` (empty) or records
+- ✅ Attendance POST API creates records successfully
+- ✅ Lint passes clean
+- ✅ Dev server running without errors
+
+### Unresolved Issues / Risks / Priority Recommendations for Next Phase:
+1. **Styling improvements needed**: More visual details, micro-interactions, and polish across all pages
+2. **More features needed**: Additional functionality like exam/quiz module, library, file upload system
+3. **Dev server stability**: Server occasionally crashes after API errors — needs investigation
+4. **Attendance date handling**: Date timezone normalization might cause issues across different timezone settings
+5. **Chat message polling**: Currently uses 5-second HTTP polling — should migrate to WebSocket
+6. **Performance**: Dashboard loads many APIs simultaneously — consider caching or lazy loading
