@@ -34,6 +34,8 @@ model User {
   markedAttendances Attendance[] @relation("AttendanceMarker")
   messages          Message[]    @relation("MessageSender")
   notifications     Notification[] @relation("UserNotifications")
+  quizzes           Quiz[]
+  quizAttempts      QuizAttempt[]
 }
 
 model Class {
@@ -57,6 +59,7 @@ model Class {
   discussions Discussion[]
   attendances  Attendance[]
   messages     Message[]
+  quizzes      Quiz[]
 }
 
 model ClassUser {
@@ -85,6 +88,7 @@ model Subject {
   // Relations
   materials   Material[]
   assignments Assignment[]
+  quizzes     Quiz[]
 }
 
 model Material {
@@ -240,5 +244,75 @@ model Notification {
 
   // Relations
   user        User     @relation("UserNotifications", fields: [userId], references: [id])
+}
+
+model Quiz {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  classId     String
+  subjectId   String?
+  creatorId   String
+  timeLimit   Int       @default(30) // minutes
+  maxAttempts Int       @default(1)
+  isPublished Boolean   @default(false)
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  class       Class     @relation(fields: [classId], references: [id])
+  subject     Subject?  @relation(fields: [subjectId], references: [id])
+  creator     User      @relation(fields: [creatorId], references: [id])
+  questions   QuizQuestion[]
+  attempts    QuizAttempt[]
+}
+
+model QuizQuestion {
+  id        String   @id @default(cuid())
+  quizId    String
+  question  String
+  type      String   @default("multiple_choice") // multiple_choice, true_false, essay
+  options   String   // JSON array of options for multiple_choice: ["A","B","C","D"]
+  answer    String   // correct answer key (e.g. "A" for multiple_choice, "true"/"false" for true_false)
+  points    Float    @default(10)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  // Relations
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  responses QuizResponse[]
+}
+
+model QuizAttempt {
+  id          String    @id @default(cuid())
+  quizId      String
+  studentId   String
+  status      String    @default("in_progress") // in_progress, completed, timed_out
+  score       Float?
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  quiz        Quiz          @relation(fields: [quizId], references: [id])
+  student     User          @relation(fields: [studentId], references: [id])
+  responses   QuizResponse[]
+}
+
+model QuizResponse {
+  id          String   @id @default(cuid())
+  attemptId   String
+  questionId  String
+  answer      String   // student's answer
+  isCorrect   Boolean?
+  pointsEarned Float  @default(0)
+  createdAt   DateTime @default(now())
+
+  // Relations
+  attempt     QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question    QuizQuestion @relation(fields: [questionId], references: [id])
 }
 

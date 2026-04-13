@@ -41,6 +41,8 @@ import {
   Settings,
   Bot,
   CalendarClock,
+  HelpCircle,
+  FileCheck,
 } from 'lucide-react'
 import { NotificationCenter } from '@/components/lms/notification-center'
 import { useState, type LucideIcon } from 'react'
@@ -60,10 +62,12 @@ const adminMenu: MenuItem[] = [
   { view: 'subjects', label: 'Mata Pelajaran', icon: BookOpen },
   { view: 'materials', label: 'Materi', icon: FileText },
   { view: 'assignments', label: 'Tugas', icon: ClipboardList },
+  { view: 'quizzes', label: 'Kuis', icon: HelpCircle },
   { view: 'attendance', label: 'Absensi', icon: ClipboardCheck },
   { view: 'announcements', label: 'Pengumuman', icon: Megaphone },
   { view: 'discussions', label: 'Diskusi', icon: MessageSquare },
   { view: 'grades', label: 'Nilai', icon: GraduationCap },
+  { view: 'report-card', label: 'Rapor', icon: FileCheck },
   { view: 'analytics', label: 'Analitik', icon: BarChart3 },
   { view: 'timetable', label: 'Jadwal Pelajaran', icon: CalendarClock },
   { view: 'calendar', label: 'Kalender', icon: CalendarDays },
@@ -79,11 +83,13 @@ const guruMenu: MenuItem[] = [
   { view: 'subjects', label: 'Mata Pelajaran', icon: BookOpen },
   { view: 'materials', label: 'Materi', icon: FileText },
   { view: 'assignments', label: 'Tugas', icon: ClipboardList },
+  { view: 'quizzes', label: 'Kuis', icon: HelpCircle },
   { view: 'submissions', label: 'Pengumpulan', icon: Library },
   { view: 'attendance', label: 'Absensi', icon: ClipboardCheck },
   { view: 'announcements', label: 'Pengumuman', icon: Megaphone },
   { view: 'discussions', label: 'Diskusi', icon: MessageSquare },
   { view: 'grades', label: 'Nilai', icon: GraduationCap },
+  { view: 'report-card', label: 'Rapor', icon: FileCheck },
   { view: 'analytics', label: 'Analitik', icon: BarChart3 },
   { view: 'timetable', label: 'Jadwal Pelajaran', icon: CalendarClock },
   { view: 'calendar', label: 'Kalender', icon: CalendarDays },
@@ -98,11 +104,13 @@ const siswaMenu: MenuItem[] = [
   { view: 'classes', label: 'Kelas Saya', icon: School },
   { view: 'materials', label: 'Materi', icon: FileText },
   { view: 'assignments', label: 'Tugas', icon: ClipboardList },
+  { view: 'quizzes', label: 'Kuis', icon: HelpCircle },
   { view: 'submissions', label: 'Pengumpulan Saya', icon: Library },
   { view: 'attendance', label: 'Absensi Saya', icon: ClipboardCheck },
   { view: 'announcements', label: 'Pengumuman', icon: Megaphone },
   { view: 'discussions', label: 'Diskusi', icon: MessageSquare },
   { view: 'grades', label: 'Nilai Saya', icon: GraduationCap },
+  { view: 'report-card', label: 'Rapor Saya', icon: FileCheck },
   { view: 'timetable', label: 'Jadwal Pelajaran', icon: CalendarClock },
   { view: 'calendar', label: 'Kalender', icon: CalendarDays },
   { view: 'ai-assistant', label: 'AI Assistant', icon: Bot },
@@ -170,6 +178,8 @@ function getViewLabel(view: ViewType): string {
     'settings': 'Pengaturan',
     'ai-assistant': 'AI Assistant',
     'timetable': 'Jadwal Pelajaran',
+    'quizzes': 'Kuis',
+    'report-card': 'Rapor',
   }
   return map[view] || 'Dashboard'
 }

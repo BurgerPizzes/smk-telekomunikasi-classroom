@@ -21,6 +21,8 @@ export type ViewType =
   | 'settings'
   | 'ai-assistant'
   | 'timetable'
+  | 'quizzes'
+  | 'report-card'
 
 interface LMSState {
   currentView: ViewType

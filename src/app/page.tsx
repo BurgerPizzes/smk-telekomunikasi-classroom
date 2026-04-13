@@ -28,6 +28,8 @@ import { AIAssistantPage } from '@/components/lms/ai-assistant-page'
 import { TimetablePage } from '@/components/lms/timetable-page'
 import { BreadcrumbNav } from '@/components/lms/breadcrumb-nav'
 import { AssignmentDetailPage } from '@/components/lms/assignment-detail-page'
+import { QuizPage } from '@/components/lms/quiz-page'
+import { ReportCardPage } from '@/components/lms/report-card-page'
 import { Loader2, GraduationCap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -137,6 +139,8 @@ export default function Home() {
       case 'settings': return <SettingsPage />
       case 'ai-assistant': return <AIAssistantPage />
       case 'timetable': return <TimetablePage />
+      case 'quizzes': return <QuizPage />
+      case 'report-card': return <ReportCardPage />
       default: return <DashboardPage />
     }
   }
@@ -175,7 +179,7 @@ export default function Home() {
                 Sistem Aktif
               </span>
               <span className="text-muted-foreground/40">|</span>
-              <span>v4.0</span>
+              <span>v5.0</span>
             </div>
           </div>
         </footer>

@@ -24,6 +24,8 @@ const viewLabels: Record<ViewType, string> = {
   settings: 'Pengaturan',
   'ai-assistant': 'AI Assistant',
   timetable: 'Jadwal Pelajaran',
+  quizzes: 'Kuis',
+  'report-card': 'Rapor',
 }
 
 const viewParents: Partial<Record<ViewType, ViewType>> = {
