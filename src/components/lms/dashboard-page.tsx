@@ -15,6 +15,7 @@ import {
 import { ActivityTimeline } from '@/components/lms/activity-timeline'
 import { GradeChart } from '@/components/lms/grade-chart'
 import { QuickStatsWidget } from '@/components/lms/quick-stats-widget'
+import { ProgressTracker } from '@/components/lms/progress-tracker'
 import { OnlineStatus } from '@/components/lms/online-status'
 
 interface DashboardStats {
@@ -159,6 +160,16 @@ function StatCard({
   )
 }
 
+// ── Time-of-day greeting helper ──────────────────────────────────────
+function getTimeGreeting() {
+  const hour = new Date().getHours()
+  if (hour < 5) return { greeting: 'Selamat Malam', emoji: '🌙', color: 'from-indigo-500 via-purple-600 to-violet-700' }
+  if (hour < 11) return { greeting: 'Selamat Pagi', emoji: '🌅', color: 'from-amber-500 via-orange-500 to-rose-500' }
+  if (hour < 15) return { greeting: 'Selamat Siang', emoji: '☀️', color: 'from-violet-600 via-blue-600 to-cyan-500' }
+  if (hour < 18) return { greeting: 'Selamat Sore', emoji: '🌤️', color: 'from-orange-500 via-rose-500 to-purple-600' }
+  return { greeting: 'Selamat Malam', emoji: '🌙', color: 'from-violet-700 via-purple-600 to-indigo-600' }
+}
+
 // ── Hero Section ───────────────────────────────────────────────────────
 function HeroSection({
   title,
@@ -169,26 +180,42 @@ function HeroSection({
   subtitle: string
   icon: any
 }) {
+  const { greeting, emoji, color } = getTimeGreeting()
+  const name = title.replace(/^(Selamat Datang,?\s*|Welcome,?\s*)/i, '').replace(/!$/, '')
+  
   return (
-    <div className="relative overflow-hidden rounded-2xl gradient-hero p-6 sm:p-8 gradient-mesh">
+    <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-r ${color} p-6 sm:p-8`}>
+      {/* Animated wave at bottom */}
+      <div className="absolute bottom-0 left-0 right-0">
+        <svg viewBox="0 0 1440 80" className="w-full h-8 sm:h-12" preserveAspectRatio="none">
+          <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,20 1440,40 L1440,80 L0,80 Z" className="fill-background/10" />
+          <path d="M0,50 C360,90 720,10 1080,50 C1260,70 1380,30 1440,50 L1440,80 L0,80 Z" className="fill-background/5" />
+        </svg>
+      </div>
+
       {/* Decorative floating orbs */}
-      <div className="absolute top-4 right-8 w-20 h-20 rounded-full bg-purple-500/20 blur-xl animate-float" />
-      <div className="absolute bottom-4 right-24 w-16 h-16 rounded-full bg-blue-500/20 blur-xl animate-float" style={{ animationDelay: '2s' }} />
-      <div className="absolute top-8 left-1/2 w-12 h-12 rounded-full bg-cyan-500/15 blur-lg animate-float" style={{ animationDelay: '4s' }} />
+      <div className="absolute top-4 right-8 w-20 h-20 rounded-full bg-white/10 blur-xl animate-float" />
+      <div className="absolute bottom-4 right-24 w-16 h-16 rounded-full bg-white/10 blur-xl animate-float" style={{ animationDelay: '2s' }} />
+      <div className="absolute top-8 left-1/2 w-12 h-12 rounded-full bg-white/10 blur-lg animate-float" style={{ animationDelay: '4s' }} />
+
+      {/* Grid pattern overlay */}
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.03)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
 
       <div className="relative z-10 flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center shadow-lg shadow-purple-500/25 animate-pulse-glow">
+        <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg border border-white/20 animate-pulse-glow">
           <Icon className="w-7 h-7 text-white" />
         </div>
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold gradient-text">{title}</h2>
+          <p className="text-xs font-medium text-white/60 uppercase tracking-wider mb-0.5">{greeting} {emoji}</p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-white">{name}</h2>
           <p className="text-sm sm:text-base text-white/70 mt-1">{subtitle}</p>
         </div>
       </div>
 
       {/* Sparkle decorations */}
-      <Sparkles className="absolute top-6 right-6 w-5 h-5 text-purple-400/50 animate-pulse" />
-      <Sparkles className="absolute bottom-8 right-16 w-4 h-4 text-blue-400/40 animate-pulse" style={{ animationDelay: '1s' }} />
+      <Sparkles className="absolute top-6 right-6 w-5 h-5 text-white/30 animate-pulse" />
+      <Sparkles className="absolute bottom-12 right-16 w-4 h-4 text-white/20 animate-pulse" style={{ animationDelay: '1s' }} />
+      <Sparkles className="absolute top-12 right-20 w-3 h-3 text-white/25 animate-pulse" style={{ animationDelay: '2s' }} />
     </div>
   )
 }
@@ -740,6 +767,9 @@ function SiswaDashboard({
       {grades?.length > 0 && (
         <GradeChart grades={grades} />
       )}
+
+      {/* Progress Tracker - Learning Milestones */}
+      <ProgressTracker grades={grades} assignments={recentAssignments} userClasses={userClasses} />
     </div>
   )
 }

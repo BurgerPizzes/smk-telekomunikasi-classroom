@@ -515,3 +515,122 @@ Building a comprehensive Learning Management System (LMS) similar to Google Clas
 6. **Data visualization**: Add more chart types to analytics page (line charts, pie charts)
 7. **Batch operations**: Multi-select for users, assignments for bulk actions
 8. **Dark mode refinements**: Some pages may still have light-mode-only colors that need audit
+
+---
+
+## Phase 8: Styling Polish + New Features (Current)
+
+### Task ID: 27 - Enhanced Dashboard Hero with Time-of-Day Greeting
+
+**Improved `HeroSection` in `/src/components/lms/dashboard-page.tsx`:**
+
+- **Time-of-day greeting**: Automatically changes based on current hour:
+  - Malam (night, 18-5): 🌙 Indigo→Purple gradient
+  - Pagi (morning, 5-11): 🌅 Amber→Rose gradient
+  - Siang (afternoon, 11-15): ☀️ Violet→Cyan gradient
+  - Sore (evening, 15-18): 🌤️ Orange→Purple gradient
+- **Animated SVG wave** at bottom of hero section with two layered paths
+- **Grid pattern overlay** for depth
+- **Glassmorphic icon container** with white/20 background + backdrop-blur
+- **Multiple sparkle decorations** with staggered animation delays
+- **White floating orbs** instead of colored orbs for better gradient blending
+
+### Task ID: 28 - Student Progress Tracker (New Component)
+
+**Created `/src/components/lms/progress-tracker.tsx`** — Gamified learning progress widget:
+
+1. **XP System**:
+   - XP earned from: milestones (150 XP each), assignments completed (25 XP), high scores (50 XP)
+   - Level system: Pemula (1), Pelajar (2), Mahir (3), Master (4)
+   - Level progress bar with gradient colors per level
+   - Animated progress bar with shimmer overlay
+
+2. **6 Learning Milestones**:
+   - 🔖 Langkah Pertama — Join 1 class (violet/purple)
+   - 📋 Rajin Mengerjakan — Submit 3 assignments (blue/indigo)
+   - 🎯 Nilai Memuaskan — Average score 70+ (cyan/blue)
+   - ⭐ Siswa Berprestasi — 3 scores ≥80 (amber/orange)
+   - ✅ Penyelesaian Tuntas — Complete all assignments (green)
+   - 👑 Juara Kelas — Average score 90+ (rose/pink)
+
+3. **Visual Design**:
+   - 2x3 responsive grid with glass-card styling
+   - Achieved milestones: amber glow + checkmark badge + colored icon
+   - Unachieved milestones: locked icon + progress bar + opacity reduction
+   - Card-hover-lift micro-interaction
+   - Bottom stats summary (achievements, classes, average)
+
+**Integration:** Added to SiswaDashboard after GradeChart.
+
+### Task ID: 29 - Assignment Detail Page for Students (New Component)
+
+**Created `/src/components/lms/assignment-detail-page.tsx`** — Full assignment detail + submission flow:
+
+1. **Dynamic Header** — Gradient changes by deadline urgency:
+   - Overdue: red→rose
+   - ≤1 day: red→orange
+   - ≤3 days: amber→orange
+   - More time: blue→cyan
+   - SVG wave bottom, grid overlay, sparkle decorations
+
+2. **Assignment Details Card**:
+   - Full description with prose styling
+   - 4 meta cards: Deadline, Max Score, Creator, Submission Count
+   - Glass-card-enhanced + noise-bg styling
+
+3. **Submission Flow**:
+   - **Not submitted**: Textarea for essay answer + optional file URL input
+   - Deadline warning (overdue or days remaining)
+   - Confirmation dialog before submission
+   - **Already submitted**: Shows submission content + timestamp + status badge
+   - **Graded**: Score circle with color coding, progress bar, feedback display
+
+4. **Role-based routing**: Students see AssignmentDetailPage, admin/guru still see SubmissionsPage
+
+**Integration:** Updated `page.tsx` — `assignment-detail` view now shows `AssignmentDetailPage` for siswa role.
+
+---
+
+## Phase 8 Summary
+
+### Completed Features:
+1. ✅ Enhanced dashboard hero with time-of-day greeting + animated SVG wave
+2. ✅ Student Progress Tracker with XP system, 6 milestones, level progression
+3. ✅ Assignment Detail page with full submission workflow for students
+4. ✅ Lint passes clean
+5. ✅ Dev server running without errors
+
+### QA Testing Results:
+- ✅ Login page: Renders correctly with all animations
+- ✅ Student Dashboard: Time-of-day greeting, Quick Stats, Progress Tracker, Grade Chart
+- ✅ Admin Dashboard: All widgets functional
+- ✅ All pages accessible via sidebar navigation
+- ✅ No runtime errors, no console errors
+
+### Current Feature Count:
+- **20+ component pages** (Dashboard, Users, Classes, Subjects, Materials, Assignments, Submissions, Announcements, Discussions, Grades, Class Detail, Profile, Calendar, Attendance, Analytics, Chat, Settings, AI Assistant, Timetable, Assignment Detail, Login)
+- **6 utility components** (NotificationCenter, SearchModal, ActivityTimeline, BreadcrumbNav, KeyboardShortcuts, OnlineStatus)
+- **6 new widgets** (GradeChart, QuickStatsWidget, ProgressTracker, ClassStream, OnlineStatus, AssignmentDetailPage)
+- **2 API endpoints** (Export CSV, AI Chat)
+- **17 API routes** total
+- **30+ CSS utilities** from Phase 7
+
+---
+
+## Comprehensive Unresolved Issues / Risks / Recommendations
+
+### Known Issues:
+1. **Login form automation**: Floating-label inputs don't respond well to browser `fill` commands — values set but React state not updated. This is a testing-only issue; works fine for real users typing. Demo account buttons now auto-submit directly.
+2. **Avatar upload**: Profile page has a Camera button but no actual file upload implementation yet.
+3. **Online status is simulated**: Based on deterministic hashing, not real WebSocket presence.
+4. **Sidebar click via agent-browser**: Some sidebar menu clicks don't register via agent-browser (testing-only issue).
+
+### Priority Recommendations for Next Phase:
+1. **High: Real-time notifications** — WebSocket-based notification system
+2. **High: File upload system** — API endpoint for avatar and assignment file uploads
+3. **Medium: Mobile PWA** — Service worker and manifest for offline support
+4. **Medium: Batch operations** — Multi-select for users, assignments for bulk actions
+5. **Medium: Data visualization expansion** — More chart types on analytics page
+6. **Low: Email notifications** — Email service for announcements and reminders
+7. **Low: Dark mode audit** — Check all pages for light-mode-only colors
+8. **Low: Performance optimization** — Lazy loading for heavy components

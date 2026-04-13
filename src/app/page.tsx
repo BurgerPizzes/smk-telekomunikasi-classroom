@@ -27,6 +27,7 @@ import { SettingsPage } from '@/components/lms/settings-page'
 import { AIAssistantPage } from '@/components/lms/ai-assistant-page'
 import { TimetablePage } from '@/components/lms/timetable-page'
 import { BreadcrumbNav } from '@/components/lms/breadcrumb-nav'
+import { AssignmentDetailPage } from '@/components/lms/assignment-detail-page'
 import { Loader2, GraduationCap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -127,7 +128,7 @@ export default function Home() {
       case 'discussions': return <DiscussionsPage />
       case 'grades': return <GradesPage />
       case 'class-detail': return <ClassDetailPage />
-      case 'assignment-detail': return <SubmissionsPage />
+      case 'assignment-detail': return user?.role === 'siswa' ? <AssignmentDetailPage /> : <SubmissionsPage />
       case 'profile': return <ProfilePage />
       case 'calendar': return <CalendarPage />
       case 'attendance': return <AttendancePage />
