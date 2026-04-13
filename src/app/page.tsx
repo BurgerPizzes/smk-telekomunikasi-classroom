@@ -18,7 +18,14 @@ import { GradesPage } from '@/components/lms/grades-page'
 import { ClassDetailPage } from '@/components/lms/class-detail-page'
 import { ProfilePage } from '@/components/lms/profile-page'
 import { SearchModal } from '@/components/lms/search-modal'
+import { KeyboardShortcuts } from '@/components/lms/keyboard-shortcuts'
 import { CalendarPage } from '@/components/lms/calendar-page'
+import { AttendancePage } from '@/components/lms/attendance-page'
+import { AnalyticsPage } from '@/components/lms/analytics-page'
+import { ChatPage } from '@/components/lms/chat-page'
+import { SettingsPage } from '@/components/lms/settings-page'
+import { AIAssistantPage } from '@/components/lms/ai-assistant-page'
+import { TimetablePage } from '@/components/lms/timetable-page'
 import { BreadcrumbNav } from '@/components/lms/breadcrumb-nav'
 import { Loader2, GraduationCap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -123,6 +130,12 @@ export default function Home() {
       case 'assignment-detail': return <SubmissionsPage />
       case 'profile': return <ProfilePage />
       case 'calendar': return <CalendarPage />
+      case 'attendance': return <AttendancePage />
+      case 'analytics': return <AnalyticsPage />
+      case 'chat': return <ChatPage />
+      case 'settings': return <SettingsPage />
+      case 'ai-assistant': return <AIAssistantPage />
+      case 'timetable': return <TimetablePage />
       default: return <DashboardPage />
     }
   }
@@ -161,12 +174,13 @@ export default function Home() {
                 Sistem Aktif
               </span>
               <span className="text-muted-foreground/40">|</span>
-              <span>v2.0</span>
+              <span>v4.0</span>
             </div>
           </div>
         </footer>
       </div>
       <SearchModal />
+      <KeyboardShortcuts />
     </div>
   )
 }

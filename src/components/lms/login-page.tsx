@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useSyncExternalStore } from 'react'
+import { useState, useEffect, useSyncExternalStore, useMemo } from 'react'
 import { useAuthStore } from '@/stores/auth-store'
 import { useLMSStore } from '@/stores/lms-store'
 import { Button } from '@/components/ui/button'
@@ -19,7 +19,133 @@ import {
   ChevronRight,
   Sparkles,
   Zap,
+  Clock,
 } from 'lucide-react'
+
+/* ─── Particle System with Shooting Stars ─── */
+function Particles() {
+  const particles = useMemo(() =>
+    Array.from({ length: 30 }, (_, i) => ({
+      id: i,
+      size: Math.random() * 4 + 1,
+      left: Math.random() * 100,
+      delay: Math.random() * 15,
+      duration: Math.random() * 15 + 10,
+      opacity: Math.random() * 0.5 + 0.1,
+      color: ['rgba(124,58,237,', 'rgba(59,130,246,', 'rgba(6,182,212,', 'rgba(168,85,247,'][Math.floor(Math.random() * 4)],
+    })),
+  [])
+
+  const shootingStars = useMemo(() =>
+    Array.from({ length: 4 }, (_, i) => ({
+      id: `star-${i}`,
+      left: Math.random() * 80 + 10,
+      top: Math.random() * 40,
+      delay: Math.random() * 8 + i * 3,
+      duration: Math.random() * 1.5 + 0.8,
+    })),
+  [])
+
+  return (
+    <div className="particles-container">
+      {particles.map((p) => (
+        <div
+          key={p.id}
+          className="particle"
+          style={{
+            width: p.size,
+            height: p.size,
+            left: `${p.left}%`,
+            bottom: '-10px',
+            animationDelay: `${p.delay}s`,
+            animationDuration: `${p.duration}s`,
+            background: `${p.color}${p.opacity})`,
+            boxShadow: `0 0 ${p.size * 2}px ${p.color}${p.opacity * 0.5})`,
+          }}
+        />
+      ))}
+      {shootingStars.map((s) => (
+        <div
+          key={s.id}
+          className="shooting-star"
+          style={{
+            left: `${s.left}%`,
+            top: `${s.top}%`,
+            animationDelay: `${s.delay}s`,
+            animationDuration: `${s.duration}s`,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+/* ─── Live Clock ─── */
+
+/* ─── Typing Text Effect ─── */
+function TypingText({ texts }: { texts: string[] }) {
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [displayText, setDisplayText] = useState('')
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  useEffect(() => {
+    const currentText = texts[currentIndex]
+    const timeout = setTimeout(() => {
+      if (!isDeleting) {
+        if (displayText.length < currentText.length) {
+          setDisplayText(currentText.slice(0, displayText.length + 1))
+        } else {
+          setTimeout(() => setIsDeleting(true), 2000)
+        }
+      } else {
+        if (displayText.length > 0) {
+          setDisplayText(displayText.slice(0, -1))
+        } else {
+          setIsDeleting(false)
+          setCurrentIndex((prev) => (prev + 1) % texts.length)
+        }
+      }
+    }, isDeleting ? 30 : 60)
+
+    return () => clearTimeout(timeout)
+  }, [displayText, isDeleting, currentIndex, texts])
+
+  return (
+    <span>
+      {displayText}
+      <span className="animate-pulse text-cyan-400">|</span>
+    </span>
+  )
+}
+
+function LiveClock() {
+  const time = useSyncExternalStore(
+    (callback) => {
+      const interval = setInterval(callback, 1000)
+      return () => clearInterval(interval)
+    },
+    () => new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+    () => '00:00:00'
+  )
+
+  const date = useSyncExternalStore(
+    (callback) => {
+      const interval = setInterval(callback, 60000)
+      return () => clearInterval(interval)
+    },
+    () => new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    () => ''
+  )
+
+  return (
+    <div className="text-center mb-6 animate-fade-in">
+      <p className="clock-display text-4xl font-bold text-white/80 tabular-nums tracking-wider">
+        {time}
+      </p>
+      <p className="text-xs text-white/30 mt-1">{date}</p>
+    </div>
+  )
+}
 
 /* ─── Animated background orbs (CSS only) ─── */
 const orbStyles = [
@@ -152,6 +278,9 @@ export function LoginPage() {
 
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden gradient-hero">
+      {/* ── Particle effects ── */}
+      <Particles />
+
       {/* ── Animated background orbs ── */}
       {orbStyles.map((orb, i) => (
         <div
@@ -181,6 +310,9 @@ export function LoginPage() {
 
       {/* ── Main content ── */}
       <div className="relative z-10 w-full max-w-[420px] mx-4 animate-slide-up">
+        {/* ── Live Clock ── */}
+        <LiveClock />
+
         {/* ── Logo area ── */}
         <div className="text-center mb-8 animate-fade-in">
           <div className="relative inline-block">
@@ -199,7 +331,9 @@ export function LoginPage() {
           </h2>
           <p className="text-sm text-white/50 mt-1 flex items-center justify-center gap-1.5">
             <Zap className="w-3.5 h-3.5 text-cyan-400" />
-            Sistem Manajemen Pembelajaran
+            <span className="inline-flex items-center">
+              <TypingText texts={['Sistem Manajemen Pembelajaran', 'Belajar Tanpa Batas', 'Masa Depan Digital', 'Pendidikan Modern']} />
+            </span>
           </p>
         </div>
 
@@ -474,6 +608,40 @@ export function LoginPage() {
         .animate-orb-3 { animation: orb-3 18s ease-in-out infinite; }
         .animate-orb-4 { animation: orb-4 22s ease-in-out infinite; }
         .animate-border-glow { animation: border-glow 4s ease-in-out infinite; }
+
+        /* Shooting star animation */
+        .shooting-star {
+          position: absolute;
+          width: 80px;
+          height: 1px;
+          background: linear-gradient(90deg, rgba(255,255,255,0.6), transparent);
+          transform: rotate(-35deg);
+          animation: shoot linear infinite;
+          pointer-events: none;
+        }
+        .shooting-star::before {
+          content: '';
+          position: absolute;
+          right: 0;
+          top: -1px;
+          width: 3px;
+          height: 3px;
+          border-radius: 50%;
+          background: white;
+          box-shadow: 0 0 6px 2px rgba(255,255,255,0.4);
+        }
+        @keyframes shoot {
+          0% {
+            transform: rotate(-35deg) translateX(0);
+            opacity: 0;
+          }
+          5% { opacity: 1; }
+          70% { opacity: 1; }
+          100% {
+            transform: rotate(-35deg) translateX(400px);
+            opacity: 0;
+          }
+        }
       `}</style>
     </div>
   )

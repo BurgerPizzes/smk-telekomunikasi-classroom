@@ -30,6 +30,10 @@ model User {
   discussions       Discussion[]
   gradesGiven       Grade[]      @relation("GradeGivenBy")
   gradesReceived    Grade[]      @relation("GradeReceivedBy")
+  attendances       Attendance[] @relation("AttendanceUser")
+  markedAttendances Attendance[] @relation("AttendanceMarker")
+  messages          Message[]    @relation("MessageSender")
+  notifications     Notification[] @relation("UserNotifications")
 }
 
 model Class {
@@ -51,6 +55,8 @@ model Class {
   assignments Assignment[]
   announcements Announcement[]
   discussions Discussion[]
+  attendances  Attendance[]
+  messages     Message[]
 }
 
 model ClassUser {
@@ -187,5 +193,52 @@ model Grade {
   gradedBy     User       @relation("GradeGivenBy", fields: [gradedById], references: [id])
   student      User       @relation("GradeReceivedBy", fields: [studentId], references: [id])
   assignment   Assignment @relation(fields: [assignmentId], references: [id])
+}
+
+model Attendance {
+  id          String   @id @default(cuid())
+  classId     String
+  studentId   String
+  date        DateTime // the date of attendance
+  status      String   @default("present") // present, absent, late, excused
+  note        String?
+  markedById  String   // who marked the attendance (guru)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  class       Class    @relation(fields: [classId], references: [id])
+  student     User     @relation("AttendanceUser", fields: [studentId], references: [id])
+  markedBy    User     @relation("AttendanceMarker", fields: [markedById], references: [id])
+
+  @@unique([classId, studentId, date])
+}
+
+model Message {
+  id          String   @id @default(cuid())
+  content     String
+  classId     String
+  senderId    String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  class       Class    @relation(fields: [classId], references: [id])
+  sender      User     @relation("MessageSender", fields: [senderId], references: [id])
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  title       String
+  content     String
+  type        String   @default("info") // info, warning, success, error
+  userId      String
+  isRead      Boolean  @default(false)
+  link        String?
+  createdAt   DateTime @default(now())
+
+  // Relations
+  user        User     @relation("UserNotifications", fields: [userId], references: [id])
 }
 

@@ -18,6 +18,12 @@ const viewLabels: Record<ViewType, string> = {
   'assignment-detail': 'Detail Tugas',
   profile: 'Profil',
   calendar: 'Kalender',
+  attendance: 'Absensi',
+  analytics: 'Analitik',
+  chat: 'Chat',
+  settings: 'Pengaturan',
+  'ai-assistant': 'AI Assistant',
+  timetable: 'Jadwal Pelajaran',
 }
 
 const viewParents: Partial<Record<ViewType, ViewType>> = {

@@ -14,6 +14,8 @@ import {
 } from 'lucide-react'
 import { ActivityTimeline } from '@/components/lms/activity-timeline'
 import { GradeChart } from '@/components/lms/grade-chart'
+import { QuickStatsWidget } from '@/components/lms/quick-stats-widget'
+import { OnlineStatus } from '@/components/lms/online-status'
 
 interface DashboardStats {
   totalUsers: number
@@ -277,7 +279,7 @@ export function DashboardPage() {
     return <DashboardSkeleton />
   }
 
-  if (user?.role === 'admin') return <AdminDashboard stats={stats} recentAnnouncements={recentAnnouncements} setView={setView} user={user} />
+  if (user?.role === 'admin') return <AdminDashboard stats={stats} recentAnnouncements={recentAnnouncements} recentAssignments={recentAssignments} userClasses={userClasses} grades={grades} setView={setView} user={user} />
   if (user?.role === 'guru') return <GuruDashboard stats={stats} userClasses={userClasses} recentAssignments={recentAssignments} recentAnnouncements={recentAnnouncements} setView={setView} user={user} />
   return <SiswaDashboard stats={stats} userClasses={userClasses} recentAssignments={recentAssignments} recentAnnouncements={recentAnnouncements} grades={grades} setView={setView} user={user} />
 }
@@ -288,11 +290,17 @@ export function DashboardPage() {
 function AdminDashboard({
   stats,
   recentAnnouncements,
+  recentAssignments,
+  userClasses,
+  grades,
   setView,
   user,
 }: {
   stats: DashboardStats | null
   recentAnnouncements: any[]
+  recentAssignments: any[]
+  userClasses: any[]
+  grades: any[]
   setView: (v: any) => void
   user: any
 }) {
@@ -316,6 +324,9 @@ function AdminDashboard({
         <StatCard icon={MessageSquare} label="Diskusi" value={stats?.totalDiscussions || 0} accent="blue" onClick={() => setView('discussions')} staggerIndex={7} />
         <StatCard icon={GraduationCap} label="Nilai" value={stats?.totalGrades || 0} accent="purple" onClick={() => setView('grades')} staggerIndex={8} />
       </div>
+
+      {/* Quick Stats Widget */}
+      <QuickStatsWidget grades={grades} assignments={recentAssignments} userClasses={userClasses} />
 
       {/* Recent Announcements & Quick Actions + Activity Timeline */}
       <div className="grid md:grid-cols-3 gap-6">
@@ -405,6 +416,9 @@ function AdminDashboard({
 
         {/* Activity Timeline */}
         <ActivityTimeline />
+
+        {/* Online Status */}
+        <OnlineStatus />
         </div>
       </div>
     </div>
@@ -438,6 +452,9 @@ function GuruDashboard({
         <StatCard icon={ClipboardList} label="Tugas Aktif" value={recentAssignments?.length || 0} accent="cyan" onClick={() => setView('assignments')} staggerIndex={3} />
         <StatCard icon={Megaphone} label="Pengumuman" value={stats?.totalAnnouncements || 0} accent="amber" onClick={() => setView('announcements')} staggerIndex={4} />
       </div>
+
+      {/* Quick Stats Widget */}
+      <QuickStatsWidget grades={[]} assignments={recentAssignments} userClasses={userClasses} />
 
       {/* My Classes & Upcoming Assignments */}
       <div className="grid md:grid-cols-3 gap-6">
@@ -538,6 +555,9 @@ function GuruDashboard({
 
         {/* Activity Timeline */}
         <ActivityTimeline />
+
+        {/* Online Status */}
+        <OnlineStatus />
       </div>
     </div>
   )
@@ -575,6 +595,9 @@ function SiswaDashboard({
         <StatCard icon={Trophy} label="Rata-rata Nilai" value={avgScore || '-'} accent="amber" onClick={() => setView('grades')} staggerIndex={3} />
         <StatCard icon={Megaphone} label="Pengumuman" value={stats?.totalAnnouncements || 0} accent="rose" onClick={() => setView('announcements')} staggerIndex={4} />
       </div>
+
+      {/* Quick Stats Widget */}
+      <QuickStatsWidget grades={grades} assignments={recentAssignments} userClasses={userClasses} />
 
       {/* Upcoming Assignments & Recent Grades */}
       <div className="grid md:grid-cols-3 gap-6">

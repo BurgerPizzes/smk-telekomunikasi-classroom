@@ -46,6 +46,11 @@ export function DiscussionsPage() {
 
   const filtered = discussions.filter(d => classFilter === 'all' || d.classId === classFilter)
 
+  const countReplies = (d: any): number => {
+    if (!d.replies?.length) return 0
+    return d.replies.length + d.replies.reduce((sum: number, r: any) => sum + countReplies(r), 0)
+  }
+
   // Compute stats
   const stats = useMemo(() => {
     const totalDiscussions = filtered.length
@@ -57,11 +62,6 @@ export function DiscussionsPage() {
     }).length
     return { totalDiscussions, totalReplies, activeDiscussions }
   }, [filtered])
-
-  const countReplies = (d: any): number => {
-    if (!d.replies?.length) return 0
-    return d.replies.length + d.replies.reduce((sum: number, r: any) => sum + countReplies(r), 0)
-  }
 
   const getReplyCount = (d: any): number => countReplies(d)
 

@@ -17,7 +17,7 @@ import {
   ArrowLeft, School, Users, FileText, ClipboardList, MessageSquare,
   Plus, Video, File, Type, ExternalLink, Clock, Copy, Loader2,
   Send, GraduationCap, CheckCircle2, AlertCircle, Pencil, Reply,
-  Sparkles, BookOpen, Trophy, Trash2,
+  Sparkles, BookOpen, Trophy, Trash2, Activity,
 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 
@@ -289,8 +289,11 @@ export function ClassDetailPage() {
       </div>
 
       {/* Tabs */}
-      <Tabs defaultValue="materials" className="space-y-4 animate-slide-up stagger-2">
+      <Tabs defaultValue="stream" className="space-y-4 animate-slide-up stagger-2">
         <TabsList className="glass p-1">
+          <TabsTrigger value="stream" className="data-[state=active]:gradient-primary data-[state=active]:text-white transition-all">
+            <Activity className="w-4 h-4 mr-2" /> Stream
+          </TabsTrigger>
           <TabsTrigger value="materials" className="data-[state=active]:gradient-primary data-[state=active]:text-white transition-all">
             <FileText className="w-4 h-4 mr-2" /> Materi
           </TabsTrigger>
@@ -304,6 +307,152 @@ export function ClassDetailPage() {
             <Users className="w-4 h-4 mr-2" /> Anggota
           </TabsTrigger>
         </TabsList>
+
+        {/* Stream Tab */}
+        <TabsContent value="stream" className="space-y-4">
+          {(() => {
+            // Combine all activities into a single timeline
+            type FeedItem = {
+              id: string
+              type: 'material' | 'assignment' | 'discussion'
+              title: string
+              description: string
+              author: string
+              date: Date
+              icon: any
+              iconBg: string
+              extra?: string
+            }
+
+            const feedItems: FeedItem[] = [
+              ...materials.map((m: any) => ({
+                id: `m-${m.id}`,
+                type: 'material' as const,
+                title: m.title,
+                description: m.content || (m.type === 'video' ? 'Video pembelajaran' : m.type === 'pdf' ? 'Dokumen PDF' : 'Materi teks'),
+                author: m.uploader?.name || 'Guru',
+                date: new Date(m.createdAt),
+                icon: m.type === 'video' ? Video : m.type === 'pdf' ? File : FileText,
+                iconBg: m.type === 'video' ? 'from-rose-500 to-pink-500' : m.type === 'pdf' ? 'from-amber-500 to-orange-500' : 'from-violet-500 to-blue-500',
+                extra: m.type === 'video' ? 'Video' : m.type === 'pdf' ? 'PDF' : 'Teks',
+              })),
+              ...assignments.map((a: any) => ({
+                id: `a-${a.id}`,
+                type: 'assignment' as const,
+                title: a.title,
+                description: `Deadline: ${new Date(a.deadline).toLocaleDateString('id-ID')} • Skor: ${a.maxScore}`,
+                author: a.creator?.name || 'Guru',
+                date: new Date(a.createdAt),
+                icon: ClipboardList,
+                iconBg: 'from-blue-500 to-cyan-500',
+                extra: `${a._count?.submissions || 0} pengumpulan`,
+              })),
+              ...discussions.map((d: any) => ({
+                id: `d-${d.id}`,
+                type: 'discussion' as const,
+                title: d.title || 'Diskusi',
+                description: d.content,
+                author: d.author?.name || 'User',
+                date: new Date(d.createdAt),
+                icon: MessageSquare,
+                iconBg: 'from-cyan-500 to-blue-500',
+                extra: `${d._count?.replies || 0} balasan`,
+              })),
+            ]
+
+            // Sort by date, newest first
+            feedItems.sort((a, b) => b.date.getTime() - a.date.getTime())
+
+            if (feedItems.length === 0) {
+              return (
+                <div className="glass-card p-12 text-center animate-fade-in">
+                  <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center text-white mx-auto mb-3 animate-float">
+                    <Activity className="w-7 h-7" />
+                  </div>
+                  <p className="text-muted-foreground">Belum ada aktivitas di kelas ini</p>
+                </div>
+              )
+            }
+
+            const getTypeBadge = (type: string) => {
+              switch (type) {
+                case 'material': return 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-400'
+                case 'assignment': return 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400'
+                case 'discussion': return 'bg-cyan-100 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-400'
+                default: return 'bg-gray-100 text-gray-700'
+              }
+            }
+
+            const getTypeLabel = (type: string) => {
+              switch (type) {
+                case 'material': return 'Materi'
+                case 'assignment': return 'Tugas'
+                case 'discussion': return 'Diskusi'
+                default: return type
+              }
+            }
+
+            const formatRelativeTime = (date: Date) => {
+              const now = new Date()
+              const diffMs = now.getTime() - date.getTime()
+              const diffMins = Math.floor(diffMs / 60000)
+              const diffHours = Math.floor(diffMs / 3600000)
+              const diffDays = Math.floor(diffMs / 86400000)
+              if (diffMins < 1) return 'Baru saja'
+              if (diffMins < 60) return `${diffMins} menit lalu`
+              if (diffHours < 24) return `${diffHours} jam lalu`
+              if (diffDays < 7) return `${diffDays} hari lalu`
+              return date.toLocaleDateString('id-ID')
+            }
+
+            return (
+              <div className="relative">
+                {/* Timeline line */}
+                <div className="absolute left-[23px] top-0 bottom-0 w-px bg-gradient-to-b from-violet-500/30 via-blue-500/20 to-transparent" />
+
+                <div className="space-y-3">
+                  {feedItems.map((item, idx) => {
+                    const Icon = item.icon
+                    return (
+                      <div
+                        key={item.id}
+                        className={`relative flex gap-4 animate-slide-in-left`}
+                        style={{ animationDelay: `${idx * 80}ms`, animationFillMode: 'forwards', opacity: 0 }}
+                      >
+                        {/* Timeline dot */}
+                        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.iconBg} flex items-center justify-center shrink-0 shadow-md z-10`}>
+                          <Icon className="w-4 h-4 text-white" />
+                        </div>
+
+                        {/* Content card */}
+                        <div className="flex-1 glass-card rounded-xl p-4 card-hover-lift ring-on-hover">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1">
+                                <Badge variant="outline" className={`text-[9px] px-1.5 h-4 border-0 ${getTypeBadge(item.type)}`}>
+                                  {getTypeLabel(item.type)}
+                                </Badge>
+                                <span className="text-[10px] text-muted-foreground">{formatRelativeTime(item.date)}</span>
+                              </div>
+                              <h4 className="text-sm font-semibold text-foreground truncate">{item.title}</h4>
+                              <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{item.description}</p>
+                            </div>
+                            {item.extra && (
+                              <Badge variant="outline" className="text-[9px] px-1.5 h-4 shrink-0">{item.extra}</Badge>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5 mt-2 text-[10px] text-muted-foreground">
+                            <span>oleh {item.author}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })()}
+        </TabsContent>
 
         {/* Materials Tab */}
         <TabsContent value="materials" className="space-y-4">

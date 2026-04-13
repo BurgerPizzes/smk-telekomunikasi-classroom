@@ -25,6 +25,12 @@ import {
   X,
   Command,
   CalendarDays,
+  ClipboardCheck,
+  BarChart3,
+  MessageCircle,
+  Settings,
+  Bot,
+  CalendarClock,
 } from 'lucide-react'
 
 /* ─────────────────── Types ─────────────────── */
@@ -382,8 +388,14 @@ export function SearchModal() {
                     { label: 'Kelas', icon: School, view: 'classes' as ViewType, bg: 'from-blue-500 to-indigo-600' },
                     { label: 'Materi', icon: FileText, view: 'materials' as ViewType, bg: 'from-amber-500 to-orange-500' },
                     { label: 'Tugas', icon: ClipboardList, view: 'assignments' as ViewType, bg: 'from-cyan-500 to-blue-500' },
+                    { label: 'Absensi', icon: ClipboardCheck, view: 'attendance' as ViewType, bg: 'from-green-500 to-green-600' },
+                    { label: 'Analitik', icon: BarChart3, view: 'analytics' as ViewType, bg: 'from-purple-500 to-violet-600' },
+                    { label: 'Chat', icon: MessageCircle, view: 'chat' as ViewType, bg: 'from-violet-500 to-purple-600' },
+                    { label: 'Pengaturan', icon: Settings, view: 'settings' as ViewType, bg: 'from-slate-500 to-slate-600' },
                     { label: 'Pengumuman', icon: Megaphone, view: 'announcements' as ViewType, bg: 'from-rose-500 to-pink-600' },
                     { label: 'Kalender', icon: CalendarDays, view: 'calendar' as ViewType, bg: 'from-cyan-500 to-blue-500' },
+                    { label: 'Jadwal Pelajaran', icon: CalendarClock, view: 'timetable' as ViewType, bg: 'from-amber-500 to-orange-500' },
+                    { label: 'AI Assistant', icon: Bot, view: 'ai-assistant' as ViewType, bg: 'from-violet-500 to-purple-600' },
                   ].map(item => (
                     <button
                       key={item.view}

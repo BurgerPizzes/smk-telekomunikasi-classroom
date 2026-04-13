@@ -15,6 +15,12 @@ export type ViewType =
   | 'assignment-detail'
   | 'profile'
   | 'calendar'
+  | 'attendance'
+  | 'analytics'
+  | 'chat'
+  | 'settings'
+  | 'ai-assistant'
+  | 'timetable'
 
 interface LMSState {
   currentView: ViewType
