@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { GraduationCap, Loader2, TrendingUp, Award, BarChart3, CheckCircle2, XCircle, Minus, Sparkles } from 'lucide-react'
+import { GraduationCap, Loader2, TrendingUp, Award, BarChart3, CheckCircle2, XCircle, Minus, Sparkles, Download } from 'lucide-react'
 
 export function GradesPage() {
   const { user } = useAuthStore()
@@ -170,8 +170,8 @@ export function GradesPage() {
         </div>
       )}
 
-      {/* Class Filter */}
-      <div className="animate-slide-up stagger-5">
+      {/* Class Filter + Export */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-slide-up stagger-5">
         <Select value={classFilter} onValueChange={setClassFilter}>
           <SelectTrigger className="w-full sm:w-56 glass focus:border-violet-500 focus:ring-violet-500/20">
             <SelectValue placeholder="Filter Kelas" />
@@ -181,6 +181,15 @@ export function GradesPage() {
             {classes.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
           </SelectContent>
         </Select>
+        {user?.role !== 'siswa' && (
+          <button
+            onClick={() => window.open('/api/export?type=grades', '_blank')}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl gradient-primary text-white text-sm font-medium btn-press hover:shadow-[0_0_20px_rgba(124,58,237,0.3)] transition-all duration-300"
+          >
+            <Download className="w-4 h-4" />
+            Ekspor CSV
+          </button>
+        )}
       </div>
 
       {/* Grades Table */}

@@ -123,19 +123,247 @@ Building a comprehensive Learning Management System (LMS) similar to Google Clas
 
 ---
 
+## Phase 5: New Features (Current)
+
+### Task ID: 11 - Notification Center, Activity Timeline, Global Search Modal
+
+**Created 3 new components and integrated them across the app:**
+
+#### 1. Notification Center (`src/components/lms/notification-center.tsx`)
+- Popover dropdown triggered by bell icon in TopBar
+- Fetches notifications from `/api/announcements`, `/api/assignments`, `/api/discussions`, `/api/grades`
+- 4 notification types: `announcement` (violet/Megaphone), `assignment` (blue/ClipboardList), `discussion` (cyan/MessageSquare), `grade` (green/GraduationCap)
+- Unread count badge on bell icon with gradient-primary styling
+- "Mark all as read" button
+- Glass dropdown panel (`glass-strong` class) with `animate-scale-in` entrance
+- Read state persisted to localStorage (`lms_notifications_read`)
+- Relative timestamps ("2 jam lalu", "1 hari lalu")
+- Empty state with Inbox icon
+- Click notification navigates to appropriate view
+
+#### 2. Activity Timeline (`src/components/lms/activity-timeline.tsx`)
+- Embedded in all 3 dashboard variants (Admin, Guru, Siswa)
+- Fetches from: announcements, assignments, discussions, grades (siswa), materials
+- Shows latest 10 activities chronologically
+- Each item has: gradient icon, colored dot, title, description, relative timestamp
+- Vertical gradient line connecting timeline dots (violet→blue→transparent)
+- Glass card wrapper with Activity header icon
+- "Lihat Semua" navigation button
+- Loading skeleton state
+
+#### 3. Global Search Modal (`src/components/lms/search-modal.tsx`)
+- Dialog modal triggered by: Ctrl+K / Cmd+K keyboard shortcut, clicking search bar in TopBar, mobile search button
+- Custom `open-search` event for cross-component communication
+- Searches across: users, classes, subjects, materials, assignments, announcements, discussions
+- Debounced search (300ms) with extracted `searchAllData()` helper
+- Categorized results with section headers and count badges
+- Keyboard navigation (arrow keys + Enter + Escape)
+- Glass modal with `glass-strong` class and `animate-scale-in`
+- Recent searches from localStorage (`lms_recent_searches`)
+- Quick navigation grid (6 common views)
+- Type-specific badges and gradient icons for each result
+- Click result navigates to appropriate view (including class-detail, assignment-detail with IDs)
+- Footer with keyboard shortcuts legend and result count
+
+#### Integration Updates:
+- **sidebar.tsx (TopBar)**: Replaced static bell icon with `<NotificationCenter />`, replaced search input with clickable search trigger that dispatches `open-search` event, removed unused `searchOpen` state, removed `Bell` import
+- **dashboard-page.tsx**: Added `<ActivityTimeline />` to all 3 dashboards (Admin: right column with Quick Actions, Guru: 3-column grid, Siswa: 3-column grid)
+- **page.tsx**: Added `<SearchModal />` inside authenticated layout
+
+#### Technical Decisions:
+- Used `useCallback` for search functions to satisfy React 19 lint rules about setState in effects
+- Data fetching for SearchModal moved to `handleOpenChange` callback instead of useEffect
+- Used custom window events for TopBar→SearchModal communication (avoids prop drilling)
+- Used `dataFetchedRef` to ensure search data is only fetched once per session
+- `searchAllData()` extracted as pure function outside component for cleanliness
+
+- **Lint**: Passes clean
+- **Dev Server**: Running on port 3000 without errors
+
 ## Unresolved Issues / Risks / Recommendations for Next Phase
 
 ### Known Issues:
-1. **Login form automation**: The floating-label inputs don't respond well to browser `fill` commands — values set but React state not updated. This is a testing-only issue, works fine for real users typing.
+1. **Login form automation**: The floating-label inputs don't respond well to browser `fill` commands — values set but React state not updated. This is a testing-only issue, works fine for real users typing. Demo account buttons now auto-submit directly.
 2. **Avatar upload**: Profile page has a Camera button but no actual file upload implementation yet.
-3. **Notification system**: Bell icon exists but no real notification backend.
+3. **Notification system**: Bell icon exists but no real notification backend — data is fetched from existing APIs.
 
 ### Recommendations for Next Phase:
 1. **Real avatar upload**: Implement file upload API endpoint and integrate with profile page
 2. **Notification system**: Create notification API, WebSocket-based real-time notifications
-3. **Search functionality**: Implement global search across all modules
-4. **Activity timeline**: Add recent activity feed to dashboard
-5. **Data export**: Add CSV/PDF export for grades and reports
-6. **Email notifications**: Integrate email service for announcements and assignment reminders
-7. **Calendar view**: Add calendar for assignment deadlines and events
-8. **Mobile PWA**: Add service worker and manifest for offline support
+3. **Email notifications**: Integrate email service for announcements and assignment reminders
+4. **Mobile PWA**: Add service worker and manifest for offline support
+5. **Real-time chat**: WebSocket-based chat for discussions instead of HTTP polling
+
+---
+
+## Phase 6: Styling Polish & New Features (Current - Completed)
+
+### Task ID: 12 - Lint Fix + Login Demo Auto-Submit + CSS Enhancements
+
+**Bug Fixes:**
+- Fixed lint error in `search-modal.tsx`: replaced `useEffect` with `useMemo` for `setResults` call
+- Fixed demo account login: `handleDemoLogin` now auto-submits after setting credentials (was only setting state without submitting)
+
+**CSS Design System Enhancements (globals.css):**
+- Added `glass-variant-1`, `glass-variant-2` (gradient glass), `glass-card-enhanced` (saturate 180% + inset highlight)
+- Added `noise-bg` with SVG noise texture overlay
+- Added advanced animations: `bounce-subtle`, `shimmer-slide`, `ripple`, `morph`, `typewriter`
+- Added `gradient-border-card` with hover-enhanced gradient border
+- Added icon gradient containers: `icon-gradient-purple/blue/cyan/amber/rose/green`
+- Added status indicators: `status-dot`, `status-dot-active` (with pulse), `status-dot-warning`, `status-dot-error`
+- Added `tooltip-frost` with backdrop blur
+- Added badge glow classes: `badge-glow-purple/blue/cyan`
+- Added calendar day styles: `calendar-day`, `calendar-day-today`, `calendar-event`
+- Added page transition: `page-enter` animation
+- Added `ring-on-hover` interactive card effect
+
+### Task ID: 13 - Calendar View
+
+**New Component: `src/components/lms/calendar-page.tsx`**
+- Full monthly calendar grid with navigation (prev/next month, today button)
+- Events loaded from assignments (deadlines) and announcements (creation dates)
+- Color-coded event types: blue=assignment, rose=announcement
+- Right sidebar with:
+  - Selected event detail card (with class/subject/max score info)
+  - Upcoming events list with urgency badges
+  - Quick stats summary (total assignments, this week deadlines, announcements)
+- Calendar events clickable for detail popup
+- Indonesian day/month labels
+- Responsive layout (3+1 column grid on desktop)
+- `glass-card-enhanced` + `noise-bg` styling
+
+**Integration:**
+- Added `calendar` to `ViewType` union in lms-store.ts
+- Added `CalendarDays` icon import in sidebar.tsx
+- Added "Kalender" menu item to all 3 role-based sidebars
+- Added calendar view mapping in page.tsx
+- Added calendar label to sidebar's `getViewLabel` mapping
+- Added calendar to search modal quick navigation
+
+### Task ID: 14 - Data Export (CSV)
+
+**New API: `src/app/api/export/route.ts`**
+- GET endpoint with `type` query parameter
+- Supports 4 export types:
+  - `grades`: Student name, email, NIS, class, assignment, score, max score, percentage, feedback, graded by, date
+  - `users`: Name, email, role, NIP/NIS, phone, status, class memberships
+  - `assignments`: Title, class, subject, deadline, max score, submission count, creator
+  - `attendance`: Class name, type, academic year, semester, teacher, member count, materials, assignments
+- Returns CSV with proper Content-Disposition header for download
+- All data fetched via Prisma with included relations
+
+**Integration:**
+- Added "Ekspor CSV" button on grades page (admin/guru only) with gradient-primary styling
+- Added "Ekspor CSV" button on users page (admin only) with glass-card outline styling
+- Buttons open download in new tab
+
+### Task ID: 15 - Enhanced Submissions Page
+
+**Complete rewrite of `src/components/lms/submissions-page.tsx`:**
+- Assignment detail view:
+  - Decorative top bar (gradient colored by deadline urgency)
+  - Enhanced assignment info card with `glass-card-enhanced` + `noise-bg`
+  - Student submission view with grade result card (progress bar + feedback)
+  - "Waiting for grading" placeholder state
+  - Overdue state with XCircle icon
+  - Guru grading form with glass-card popup styling
+- Default submissions list:
+  - 3 stat cards: Total, Menunggu, Dinilai (with gradient icon containers)
+  - Each submission card with status icon and clickable to view detail
+  - `ring-on-hover` + staggered animation
+  - Average score display for guru/admin
+
+### Task ID: 16 - Breadcrumb Navigation
+
+**New Component: `src/components/lms/breadcrumb-nav.tsx`**
+- Dynamic breadcrumb trail based on current view
+- Parent chain: class-detail → classes, assignment-detail → assignments
+- Home icon links to dashboard
+- Current item uses `gradient-text` styling
+- ChevronRight separators between crumbs
+- Compact single-line with glass-card styling
+- Integrated between TopBar and main content area
+
+### Task ID: 17 - Grade Distribution Chart
+
+**New Component: `src/components/lms/grade-chart.tsx`**
+- Visual horizontal bar chart of grade distribution
+- 5 ranges: 0-20 (rose), 21-40 (amber), 41-60 (yellow), 61-80 (blue), 81-100 (violet)
+- Summary stats: Total Nilai, Rata-rata, Tertinggi
+- Each bar shows count and percentage
+- Staggered animation with shimmer overlay
+- Empty state with animated floating icon
+- `glass-card-enhanced` + `noise-bg` styling
+- Integrated into SiswaDashboard (shown when grades exist)
+
+### Task ID: 18 - Enhanced Footer
+
+**Updated footer in page.tsx:**
+- Two-column layout (copyright left, status right)
+- "Sistem Aktif" status indicator with green pulse dot
+- Version number (v2.0)
+- Responsive (stacks on mobile)
+
+### Task ID: 19 - Enhanced Discussions Page
+
+**Improvements to `src/components/lms/discussions-page.tsx`:**
+- Added 3 stat cards: Total Diskusi, Balasan Terbaru, Diskusi Aktif
+- Chat bubble style replies with gradient left borders
+- `noise-bg` on create discussion form
+- Reply count badge with glow effect
+- `glass-card-enhanced` for discussion list
+- `ring-on-hover` on discussion cards
+- Staggered animation on list items
+- Gradient-primary styled action buttons
+
+### Task ID: 20 - Enhanced Announcements Page
+
+**Improvements to `src/components/lms/announcements-page.tsx`:**
+- Priority visual indicators:
+  - Urgent: red pulsing dot + border-l-4 border-l-red-500 + red tinted background
+  - Important: amber dot + border-l-4 border-l-amber-500 + amber tinted background
+  - Normal: green dot + subtle left border
+- `glass-card-enhanced` for expanded detail view with `animate-scale-in`
+- `noise-bg` on create announcement form
+- `ring-on-hover` on announcement cards
+- Staggered animation on list items
+- Gradient-primary styled action buttons
+- 3 stat cards: Total Pengumuman, Mendesak, Penting
+
+---
+
+## Phase 6 Summary
+
+### Completed Features (This Phase):
+1. ✅ Calendar view with monthly grid, events, and detail panel
+2. ✅ CSV data export for grades, users, assignments, classes
+3. ✅ Breadcrumb navigation across all views
+4. ✅ Grade distribution chart widget on student dashboard
+5. ✅ Enhanced submissions page with better workflow
+6. ✅ Enhanced footer with status indicator and version
+7. ✅ Enhanced discussions page with chat-bubble style and stats
+8. ✅ Enhanced announcements page with priority indicators and stats
+9. ✅ Enhanced CSS design system with 20+ new utilities
+10. ✅ Fixed login demo auto-submit
+11. ✅ Fixed search-modal lint error
+12. ✅ Page transitions animation
+
+### QA Testing Results:
+- ✅ Admin dashboard: All 8 stat cards, announcements, quick actions, activity timeline
+- ✅ Calendar page: Monthly grid with events, upcoming sidebar, stats
+- ✅ Grades page: Stats, class averages, filter, export button
+- ✅ Announcements page: Priority indicators, stats, expanded view
+- ✅ Discussions page: Chat-style threads, stats, reply badges
+- ✅ Profile page: Gradient banner, edit form, security settings
+- ✅ Student view: Dashboard, submissions, grades, classes
+- ✅ Light/Dark mode: Smooth toggle, consistent styling
+- ✅ Mobile responsive: Sidebar toggle, stacked layouts
+- ✅ No console errors, no runtime errors
+- ✅ Lint passes clean
+
+### Current Feature Count:
+- **14 component pages** (Dashboard, Users, Classes, Subjects, Materials, Assignments, Submissions, Announcements, Discussions, Grades, Class Detail, Profile, Calendar, Login)
+- **3 utility components** (NotificationCenter, SearchModal, ActivityTimeline)
+- **2 new widgets** (BreadcrumbNav, GradeChart)
+- **1 API endpoint** (Export CSV)
+- **16 API routes** total

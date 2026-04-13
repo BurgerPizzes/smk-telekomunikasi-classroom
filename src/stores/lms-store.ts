@@ -14,6 +14,7 @@ export type ViewType =
   | 'class-detail'
   | 'assignment-detail'
   | 'profile'
+  | 'calendar'
 
 interface LMSState {
   currentView: ViewType

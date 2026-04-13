@@ -29,12 +29,14 @@ import {
   ChevronRight,
   Sun,
   Moon,
-  Bell,
   Search,
   Sparkles,
   School,
   UserCircle,
+  CalendarDays,
+  Download,
 } from 'lucide-react'
+import { NotificationCenter } from '@/components/lms/notification-center'
 import { useState, type LucideIcon } from 'react'
 
 /* ─────────────────── Role-based Menu Definitions ─────────────────── */
@@ -55,6 +57,7 @@ const adminMenu: MenuItem[] = [
   { view: 'announcements', label: 'Pengumuman', icon: Megaphone },
   { view: 'discussions', label: 'Diskusi', icon: MessageSquare },
   { view: 'grades', label: 'Nilai', icon: GraduationCap },
+  { view: 'calendar', label: 'Kalender', icon: CalendarDays },
   { view: 'profile', label: 'Profil', icon: UserCircle },
 ]
 
@@ -68,6 +71,7 @@ const guruMenu: MenuItem[] = [
   { view: 'announcements', label: 'Pengumuman', icon: Megaphone },
   { view: 'discussions', label: 'Diskusi', icon: MessageSquare },
   { view: 'grades', label: 'Nilai', icon: GraduationCap },
+  { view: 'calendar', label: 'Kalender', icon: CalendarDays },
   { view: 'profile', label: 'Profil', icon: UserCircle },
 ]
 
@@ -80,6 +84,7 @@ const siswaMenu: MenuItem[] = [
   { view: 'announcements', label: 'Pengumuman', icon: Megaphone },
   { view: 'discussions', label: 'Diskusi', icon: MessageSquare },
   { view: 'grades', label: 'Nilai Saya', icon: GraduationCap },
+  { view: 'calendar', label: 'Kalender', icon: CalendarDays },
   { view: 'profile', label: 'Profil', icon: UserCircle },
 ]
 
@@ -134,6 +139,8 @@ function getViewLabel(view: ViewType): string {
     'grades': 'Nilai',
     'class-detail': 'Detail Kelas',
     'assignment-detail': 'Detail Tugas',
+    'profile': 'Profil',
+    'calendar': 'Kalender',
   }
   return map[view] || 'Dashboard'
 }
@@ -463,7 +470,6 @@ export function Sidebar() {
 export function TopBar() {
   const { user } = useAuthStore()
   const { currentView, setSidebarOpen, theme, toggleTheme } = useLMSStore()
-  const [searchOpen, setSearchOpen] = useState(false)
   const isDark = theme === 'dark'
 
   const pageTitle = getViewLabel(currentView)
@@ -492,25 +498,23 @@ export function TopBar() {
         </div>
 
         {/* Search Bar (desktop) */}
-        <div className="hidden md:flex items-center relative max-w-xs">
+        <button
+          className="hidden md:flex items-center relative max-w-xs"
+          onClick={() => window.dispatchEvent(new Event('open-search'))}
+        >
           <div
-            className={`
+            className="
               flex items-center gap-2
               glass-card rounded-xl px-3 py-2
-              sidebar-transition
-              ${searchOpen ? 'w-64' : 'w-44'}
-            `}
+              sidebar-transition w-44
+              hover:w-52 cursor-pointer
+            "
           >
             <Search className="w-4 h-4 text-muted-foreground shrink-0" />
-            <input
-              type="text"
-              placeholder="Cari..."
-              className="bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none w-full"
-              onFocus={() => setSearchOpen(true)}
-              onBlur={() => setSearchOpen(false)}
-            />
+            <span className="text-sm text-muted-foreground">Cari...</span>
+            <kbd className="ml-auto text-[10px] text-muted-foreground/60 bg-muted/50 px-1.5 py-0.5 rounded border border-border/30 hidden lg:inline">⌘K</kbd>
           </div>
-        </div>
+        </button>
 
         {/* Right Side Actions */}
         <div className="flex items-center gap-1.5 shrink-0">
@@ -519,18 +523,17 @@ export function TopBar() {
             variant="ghost"
             size="icon"
             className="md:hidden h-9 w-9 rounded-xl text-muted-foreground hover:bg-white/10 dark:hover:bg-white/5"
+            onClick={() => window.dispatchEvent(new Event('open-search'))}
           >
             <Search className="w-4 h-4" />
           </Button>
 
-          {/* Notification Bell */}
+          {/* Notification Center */}
           <Tooltip>
             <TooltipTrigger asChild>
-              <button className="relative h-9 w-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/10 dark:hover:bg-white/5 sidebar-transition">
-                <Bell className="w-4 h-4" />
-                {/* Notification dot */}
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 animate-pulse" />
-              </button>
+              <div>
+                <NotificationCenter />
+              </div>
             </TooltipTrigger>
             <TooltipContent side="bottom">
               Notifikasi

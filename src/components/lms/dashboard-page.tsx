@@ -12,6 +12,8 @@ import {
   MessageSquare, GraduationCap, TrendingUp, Calendar, Clock, AlertCircle,
   ArrowRight, BookMarked, Trophy, CheckCircle2, Zap, Activity, Sparkles,
 } from 'lucide-react'
+import { ActivityTimeline } from '@/components/lms/activity-timeline'
+import { GradeChart } from '@/components/lms/grade-chart'
 
 interface DashboardStats {
   totalUsers: number
@@ -315,10 +317,11 @@ function AdminDashboard({
         <StatCard icon={GraduationCap} label="Nilai" value={stats?.totalGrades || 0} accent="purple" onClick={() => setView('grades')} staggerIndex={8} />
       </div>
 
-      {/* Recent Announcements & Quick Actions */}
+      {/* Recent Announcements & Quick Actions + Activity Timeline */}
       <div className="grid md:grid-cols-3 gap-6">
+        <div className="md:col-span-2 space-y-6">
         {/* Recent Announcements */}
-        <div className="md:col-span-2">
+        <div>
           <div className="glass-card rounded-2xl p-0 overflow-hidden animate-slide-up" style={{ animationDelay: '0.4s', animationFillMode: 'forwards', opacity: 0 }}>
             <div className="p-5 pb-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -361,6 +364,10 @@ function AdminDashboard({
           </div>
         </div>
 
+        </div>
+
+        {/* Right Column: Quick Actions + Activity Timeline */}
+        <div className="space-y-6">
         {/* Quick Actions */}
         <div className="glass-card rounded-2xl p-5 animate-slide-up" style={{ animationDelay: '0.5s', animationFillMode: 'forwards', opacity: 0 }}>
           <div className="flex items-center gap-2 mb-4">
@@ -394,6 +401,10 @@ function AdminDashboard({
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Activity Timeline */}
+        <ActivityTimeline />
         </div>
       </div>
     </div>
@@ -429,9 +440,9 @@ function GuruDashboard({
       </div>
 
       {/* My Classes & Upcoming Assignments */}
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid md:grid-cols-3 gap-6">
         {/* My Classes */}
-        <div className="glass-card rounded-2xl p-0 overflow-hidden animate-slide-up" style={{ animationDelay: '0.3s', animationFillMode: 'forwards', opacity: 0 }}>
+        <div className="md:col-span-1 glass-card rounded-2xl p-0 overflow-hidden animate-slide-up" style={{ animationDelay: '0.3s', animationFillMode: 'forwards', opacity: 0 }}>
           <div className="p-5 pb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center">
@@ -471,7 +482,7 @@ function GuruDashboard({
         </div>
 
         {/* Upcoming Assignments */}
-        <div className="glass-card rounded-2xl p-0 overflow-hidden animate-slide-up" style={{ animationDelay: '0.4s', animationFillMode: 'forwards', opacity: 0 }}>
+        <div className="md:col-span-1 glass-card rounded-2xl p-0 overflow-hidden animate-slide-up" style={{ animationDelay: '0.4s', animationFillMode: 'forwards', opacity: 0 }}>
           <div className="p-5 pb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center">
@@ -524,6 +535,9 @@ function GuruDashboard({
             )}
           </div>
         </div>
+
+        {/* Activity Timeline */}
+        <ActivityTimeline />
       </div>
     </div>
   )
@@ -563,7 +577,7 @@ function SiswaDashboard({
       </div>
 
       {/* Upcoming Assignments & Recent Grades */}
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid md:grid-cols-3 gap-6">
         {/* Upcoming Assignments */}
         <div className="glass-card rounded-2xl p-0 overflow-hidden animate-slide-up" style={{ animationDelay: '0.3s', animationFillMode: 'forwards', opacity: 0 }}>
           <div className="p-5 pb-3 flex items-center justify-between">
@@ -694,7 +708,15 @@ function SiswaDashboard({
             )}
           </div>
         </div>
+
+        {/* Activity Timeline */}
+        <ActivityTimeline />
       </div>
+
+      {/* Grade Distribution Chart */}
+      {grades?.length > 0 && (
+        <GradeChart grades={grades} />
+      )}
     </div>
   )
 }

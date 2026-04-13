@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useAuthStore } from '@/stores/auth-store'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,10 @@ import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { MessageSquare, Plus, Reply, Loader2, Send, Sparkles } from 'lucide-react'
+import {
+  MessageSquare, Plus, Reply, Loader2, Send, Sparkles,
+  Hash, Clock, Flame, MessagesSquare,
+} from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 
 export function DiscussionsPage() {
@@ -42,6 +45,25 @@ export function DiscussionsPage() {
   }
 
   const filtered = discussions.filter(d => classFilter === 'all' || d.classId === classFilter)
+
+  // Compute stats
+  const stats = useMemo(() => {
+    const totalDiscussions = filtered.length
+    const totalReplies = filtered.reduce((sum, d) => sum + countReplies(d), 0)
+    const activeDiscussions = filtered.filter(d => {
+      const oneDayAgo = new Date()
+      oneDayAgo.setDate(oneDayAgo.getDate() - 1)
+      return new Date(d.createdAt) > oneDayAgo || d.replies?.some((r: any) => new Date(r.createdAt) > oneDayAgo)
+    }).length
+    return { totalDiscussions, totalReplies, activeDiscussions }
+  }, [filtered])
+
+  const countReplies = (d: any): number => {
+    if (!d.replies?.length) return 0
+    return d.replies.length + d.replies.reduce((sum: number, r: any) => sum + countReplies(r), 0)
+  }
+
+  const getReplyCount = (d: any): number => countReplies(d)
 
   const handleSave = async () => {
     setSaving(true)
@@ -103,65 +125,103 @@ export function DiscussionsPage() {
     }
   }
 
-  const renderDiscussion = (d: any, depth = 0) => (
-    <div key={d.id} className={`${depth > 0 ? 'ml-6 border-l-2 border-violet-500/20 pl-3' : ''} animate-fade-in`}>
-      <div className="p-4 rounded-xl hover:bg-white/5 dark:hover:bg-white/5 transition-colors">
-        <div className="flex items-start gap-3">
-          <Avatar className="w-8 h-8 shrink-0">
-            <AvatarFallback className="text-xs bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-400">
-              {d.author?.name?.charAt(0)}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-sm font-medium">{d.author?.name}</span>
-              <Badge className={`text-[10px] px-1.5 py-0 ${getRoleBadge(d.author?.role)}`}>
-                {d.author?.role === 'guru' ? 'Guru' : d.author?.role === 'admin' ? 'Admin' : 'Siswa'}
-              </Badge>
-              <span className="text-xs text-muted-foreground">{new Date(d.createdAt).toLocaleString('id-ID')}</span>
-            </div>
-            {d.title && <h4 className="font-semibold mt-1">{d.title}</h4>}
-            <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">{d.content}</p>
-            <div className="flex items-center gap-2 mt-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 text-xs hover:bg-violet-500/10 hover:text-violet-600 dark:hover:text-violet-400"
-                onClick={() => { setReplyingTo(replyingTo === d.id ? null : d.id); setReplyContent('') }}
+  const renderDiscussion = (d: any, depth = 0) => {
+    const isParent = depth === 0
+
+    return (
+      <div
+        key={d.id}
+        className={`
+          ${isParent
+            ? 'border-l-4 border-l-violet-500'
+            : 'ml-4 sm:ml-6 border-l-2 border-violet-500/30 pl-3 sm:pl-4'
+          }
+          animate-fade-in
+        `}
+      >
+        <div
+          className={`
+            ${isParent
+              ? 'p-4 sm:p-5'
+              : 'p-3 sm:p-4 rounded-xl bg-violet-50/50 dark:bg-violet-500/5 rounded-tl-none'
+            }
+            transition-colors
+          `}
+        >
+          <div className="flex items-start gap-3">
+            <Avatar className={`shrink-0 ${isParent ? 'w-9 h-9' : 'w-7 h-7'}`}>
+              <AvatarFallback
+                className={`text-xs ${
+                  isParent
+                    ? 'bg-gradient-to-br from-violet-500 to-blue-600 text-white'
+                    : 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-400'
+                }`}
               >
-                <Reply className="w-3 h-3 mr-1" /> Balas
-              </Button>
-              {d.authorId === user?.id && (
-                <Button variant="ghost" size="sm" className="h-7 text-xs text-rose-500 hover:bg-rose-500/10" onClick={() => handleDelete(d.id)}>
-                  Hapus
+                {d.author?.name?.charAt(0)}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className={`text-sm font-medium ${isParent ? 'font-semibold' : ''}`}>
+                  {d.author?.name}
+                </span>
+                <Badge className={`text-[10px] px-1.5 py-0 ${getRoleBadge(d.author?.role)}`}>
+                  {d.author?.role === 'guru' ? 'Guru' : d.author?.role === 'admin' ? 'Admin' : 'Siswa'}
+                </Badge>
+                <span className="text-xs text-muted-foreground">{new Date(d.createdAt).toLocaleString('id-ID')}</span>
+              </div>
+              {d.title && (
+                <h4 className="font-semibold mt-1.5 text-foreground">{d.title}</h4>
+              )}
+              <p className={`text-sm text-muted-foreground mt-1 whitespace-pre-wrap ${isParent ? '' : 'text-[13px]'}`}>
+                {d.content}
+              </p>
+              <div className="flex items-center gap-2 mt-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs hover:bg-violet-500/10 hover:text-violet-600 dark:hover:text-violet-400"
+                  onClick={() => { setReplyingTo(replyingTo === d.id ? null : d.id); setReplyContent('') }}
+                >
+                  <Reply className="w-3 h-3 mr-1" /> Balas
                 </Button>
+                {d.authorId === user?.id && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 text-xs text-rose-500 hover:bg-rose-500/10"
+                    onClick={() => handleDelete(d.id)}
+                  >
+                    Hapus
+                  </Button>
+                )}
+              </div>
+              {replyingTo === d.id && (
+                <div className="mt-3 flex gap-2">
+                  <Input
+                    value={replyContent}
+                    onChange={e => setReplyContent(e.target.value)}
+                    placeholder="Tulis balasan..."
+                    className="text-sm glass focus:border-violet-500 focus:ring-violet-500/20"
+                    onKeyDown={e => { if (e.key === 'Enter' && replyContent.trim()) handleReply(d.id) }}
+                  />
+                  <Button
+                    size="sm"
+                    onClick={() => handleReply(d.id)}
+                    disabled={saving || !replyContent.trim()}
+                    className="gradient-primary text-white btn-press hover:opacity-90 shrink-0"
+                  >
+                    <Send className="w-3 h-3" />
+                  </Button>
+                </div>
               )}
             </div>
-            {replyingTo === d.id && (
-              <div className="mt-3 flex gap-2">
-                <Input
-                  value={replyContent}
-                  onChange={e => setReplyContent(e.target.value)}
-                  placeholder="Tulis balasan..."
-                  className="text-sm glass focus:border-violet-500 focus:ring-violet-500/20"
-                  onKeyDown={e => { if (e.key === 'Enter' && replyContent.trim()) handleReply(d.id) }}
-                />
-                <Button
-                  size="sm"
-                  onClick={() => handleReply(d.id)}
-                  disabled={saving || !replyContent.trim()}
-                  className="gradient-primary text-white btn-press hover:opacity-90 shrink-0"
-                >
-                  <Send className="w-3 h-3" />
-                </Button>
-              </div>
-            )}
           </div>
         </div>
+        {d.replies?.map((r: any) => renderDiscussion(r, depth + 1))}
       </div>
-      {d.replies?.map((r: any) => renderDiscussion(r, depth + 1))}
-    </div>
-  )
+    )
+  }
 
   if (loading) return (
     <div className="flex items-center justify-center h-64">
@@ -184,8 +244,56 @@ export function DiscussionsPage() {
         </Button>
       </div>
 
+      {/* Statistik Diskusi */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {/* Total Diskusi */}
+        <div className="gradient-border-wrap animate-slide-up stagger-1 opacity-0" style={{ animationFillMode: 'forwards' }}>
+          <div className="gradient-border-inner glass-card rounded-2xl p-5 hover-lift glow-purple-soft transition-all duration-300">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center icon-gradient-purple shadow-lg">
+                <MessageSquare className="w-5 h-5 text-white" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-2xl font-bold tabular-nums text-foreground">{stats.totalDiscussions}</p>
+                <p className="text-sm text-muted-foreground truncate">Total Diskusi</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Balasan Terbaru */}
+        <div className="gradient-border-wrap animate-slide-up stagger-2 opacity-0" style={{ animationFillMode: 'forwards' }}>
+          <div className="gradient-border-inner glass-card rounded-2xl p-5 hover-lift glow-blue-soft transition-all duration-300">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center icon-gradient-blue shadow-lg">
+                <MessagesSquare className="w-5 h-5 text-white" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-2xl font-bold tabular-nums text-foreground">{stats.totalReplies}</p>
+                <p className="text-sm text-muted-foreground truncate">Balasan Terbaru</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Diskusi Aktif */}
+        <div className="gradient-border-wrap animate-slide-up stagger-3 opacity-0" style={{ animationFillMode: 'forwards' }}>
+          <div className="gradient-border-inner glass-card rounded-2xl p-5 hover-lift glow-cyan-soft transition-all duration-300">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center icon-gradient-cyan shadow-lg">
+                <Flame className="w-5 h-5 text-white" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-2xl font-bold tabular-nums text-foreground">{stats.activeDiscussions}</p>
+                <p className="text-sm text-muted-foreground truncate">Diskusi Aktif</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Class Filter */}
-      <div className="animate-slide-up stagger-1">
+      <div className="animate-slide-up stagger-4">
         <Select value={classFilter} onValueChange={setClassFilter}>
           <SelectTrigger className="w-full sm:w-56 glass focus:border-violet-500 focus:ring-violet-500/20">
             <SelectValue placeholder="Filter Kelas" />
@@ -207,12 +315,35 @@ export function DiscussionsPage() {
           <p className="text-xs text-muted-foreground mt-1">Mulai diskusi baru untuk berinteraksi dengan teman sekelas</p>
         </div>
       ) : (
-        <div className="space-y-2">
-          {filtered.map((d, i) => (
-            <div key={d.id} className={`glass-card hover-lift animate-slide-up stagger-${Math.min(i + 1, 8)}`}>
-              {renderDiscussion(d)}
-            </div>
-          ))}
+        <div className="space-y-3">
+          {filtered.map((d, i) => {
+            const replyCount = getReplyCount(d)
+            return (
+              <div
+                key={d.id}
+                className={`
+                  glass-card-enhanced rounded-2xl overflow-visible
+                  hover-lift ring-on-hover
+                  animate-slide-up stagger-${Math.min(i + 1, 8)}
+                  opacity-0
+                `}
+                style={{ animationFillMode: 'forwards' }}
+              >
+                {/* Reply count badge with glow */}
+                {replyCount > 0 && (
+                  <div className="absolute -top-2 -right-2 z-10">
+                    <Badge className="gradient-primary text-white text-[10px] px-2 py-0.5 badge-glow-purple shadow-lg">
+                      <Reply className="w-2.5 h-2.5 mr-0.5" />
+                      {replyCount}
+                    </Badge>
+                  </div>
+                )}
+                <div className="relative">
+                  {renderDiscussion(d)}
+                </div>
+              </div>
+            )
+          })}
         </div>
       )}
 
@@ -229,36 +360,38 @@ export function DiscussionsPage() {
               </span>
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label>Judul (opsional)</Label>
-              <Input
-                value={form.title}
-                onChange={e => setForm({ ...form, title: e.target.value })}
-                placeholder="Topik diskusi"
-                className="glass focus:border-violet-500 focus:ring-violet-500/20"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Kelas</Label>
-              <Select value={form.classId} onValueChange={v => setForm({ ...form, classId: v })}>
-                <SelectTrigger className="glass focus:border-violet-500 focus:ring-violet-500/20">
-                  <SelectValue placeholder="Pilih Kelas" />
-                </SelectTrigger>
-                <SelectContent className="glass">
-                  {classes.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Pesan</Label>
-              <Textarea
-                value={form.content}
-                onChange={e => setForm({ ...form, content: e.target.value })}
-                placeholder="Tulis pesan diskusi..."
-                rows={5}
-                className="glass focus:border-violet-500 focus:ring-violet-500/20"
-              />
+          <div className="relative noise-bg rounded-xl p-5 space-y-4">
+            <div className="relative z-10 space-y-4">
+              <div className="space-y-2">
+                <Label>Judul (opsional)</Label>
+                <Input
+                  value={form.title}
+                  onChange={e => setForm({ ...form, title: e.target.value })}
+                  placeholder="Topik diskusi"
+                  className="glass focus:border-violet-500 focus:ring-violet-500/20"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Kelas</Label>
+                <Select value={form.classId} onValueChange={v => setForm({ ...form, classId: v })}>
+                  <SelectTrigger className="glass focus:border-violet-500 focus:ring-violet-500/20">
+                    <SelectValue placeholder="Pilih Kelas" />
+                  </SelectTrigger>
+                  <SelectContent className="glass">
+                    {classes.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Pesan</Label>
+                <Textarea
+                  value={form.content}
+                  onChange={e => setForm({ ...form, content: e.target.value })}
+                  placeholder="Tulis pesan diskusi..."
+                  rows={5}
+                  className="glass focus:border-violet-500 focus:ring-violet-500/20"
+                />
+              </div>
             </div>
           </div>
           <DialogFooter>

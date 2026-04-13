@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
-import { Search, Plus, Pencil, Trash2, Users, Shield, GraduationCap, UserCheck, Loader2, Filter, UserPlus } from 'lucide-react'
+import { Search, Plus, Pencil, Trash2, Users, Shield, GraduationCap, UserCheck, Loader2, Filter, UserPlus, Download } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 
 export function UsersPage() {
@@ -149,9 +149,18 @@ export function UsersPage() {
           </h2>
           <p className="text-sm text-muted-foreground mt-1">Kelola akun admin, guru, dan siswa</p>
         </div>
-        <Button onClick={openCreateDialog} className="gradient-primary btn-press text-white border-0 shadow-lg hover:shadow-xl hover:shadow-violet-500/20">
-          <Plus className="w-4 h-4 mr-2" /> Tambah Pengguna
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button onClick={openCreateDialog} className="gradient-primary btn-press text-white border-0 shadow-lg hover:shadow-xl hover:shadow-violet-500/20">
+            <Plus className="w-4 h-4 mr-2" /> Tambah Pengguna
+          </Button>
+          <Button
+            onClick={() => window.open('/api/export?type=users', '_blank')}
+            variant="outline"
+            className="glass-card border-0 btn-press hover:bg-white/10 dark:hover:bg-white/5"
+          >
+            <Download className="w-4 h-4 mr-2" /> Ekspor CSV
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}

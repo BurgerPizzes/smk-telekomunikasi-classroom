@@ -17,6 +17,9 @@ import { DiscussionsPage } from '@/components/lms/discussions-page'
 import { GradesPage } from '@/components/lms/grades-page'
 import { ClassDetailPage } from '@/components/lms/class-detail-page'
 import { ProfilePage } from '@/components/lms/profile-page'
+import { SearchModal } from '@/components/lms/search-modal'
+import { CalendarPage } from '@/components/lms/calendar-page'
+import { BreadcrumbNav } from '@/components/lms/breadcrumb-nav'
 import { Loader2, GraduationCap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -119,6 +122,7 @@ export default function Home() {
       case 'class-detail': return <ClassDetailPage />
       case 'assignment-detail': return <SubmissionsPage />
       case 'profile': return <ProfilePage />
+      case 'calendar': return <CalendarPage />
       default: return <DashboardPage />
     }
   }
@@ -128,7 +132,11 @@ export default function Home() {
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <TopBar />
+        <div className="px-4 lg:px-6 pt-3">
+          <BreadcrumbNav />
+        </div>
         <main className="flex-1 p-4 lg:p-6 overflow-auto">
+          <div key={currentView} className="page-enter">
           {seedNeeded && (
             <div className="mb-6 p-4 glass-card border-l-4 border-l-amber-500 rounded-xl flex items-center justify-between animate-slide-up">
               <div>
@@ -142,11 +150,23 @@ export default function Home() {
             </div>
           )}
           {renderView()}
+          </div>
         </main>
-        <footer className="border-t border-border/50 glass-navbar px-4 py-3 text-center text-xs text-muted-foreground">
-          {'© 2024 SMK Telekomunikasi Tunas Harapan — Sistem Manajemen Pembelajaran'}
+        <footer className="border-t border-border/50 glass-navbar px-4 lg:px-6 py-3">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>{'© 2024 SMK Telekomunikasi Tunas Harapan — Sistem Manajemen Pembelajaran'}</span>
+            <div className="flex items-center gap-3">
+              <span className="flex items-center gap-1.5">
+                <span className="status-dot status-dot-active" />
+                Sistem Aktif
+              </span>
+              <span className="text-muted-foreground/40">|</span>
+              <span>v2.0</span>
+            </div>
+          </div>
         </footer>
       </div>
+      <SearchModal />
     </div>
   )
 }

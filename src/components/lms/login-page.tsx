@@ -128,9 +128,15 @@ export function LoginPage() {
     }
   }
 
-  const handleDemoLogin = (demoEmail: string, demoPassword: string) => {
+  const handleDemoLogin = async (demoEmail: string, demoPassword: string) => {
     setEmail(demoEmail)
     setPassword(demoPassword)
+    // Auto-submit after setting credentials
+    setError('')
+    const success = await login(demoEmail, demoPassword)
+    if (!success) {
+      setError('Email atau password salah. Pastikan data sudah benar.')
+    }
   }
 
   const switchMode = () => {
