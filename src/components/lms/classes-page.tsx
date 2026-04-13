@@ -11,9 +11,8 @@ import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { School, Plus, Pencil, Trash2, Copy, Users, BookOpen, ClipboardList, Loader2, LogIn, Search } from 'lucide-react'
+import { School, Plus, Trash2, Copy, Users, BookOpen, ClipboardList, Loader2, LogIn, Sparkles } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 
 export function ClassesPage() {
@@ -41,8 +40,8 @@ export function ClassesPage() {
 
   const loadClasses = async () => {
     try {
-      const url = user?.role === 'admin' 
-        ? '/api/classes' 
+      const url = user?.role === 'admin'
+        ? '/api/classes'
         : `/api/classes?userId=${user?.id}`
       const res = await fetch(url)
       if (res.ok) setClasses(await res.json())
@@ -137,41 +136,66 @@ export function ClassesPage() {
 
   const getSubjectColor = (type: string) => {
     switch (type) {
-      case 'PPLG': return 'from-emerald-500 to-teal-500'
+      case 'PPLG': return 'from-violet-500 to-blue-600'
       case 'Normatif': return 'from-amber-500 to-orange-500'
-      case 'Adaptif': return 'from-sky-500 to-cyan-500'
+      case 'Adaptif': return 'from-cyan-500 to-sky-600'
       default: return 'from-gray-500 to-gray-600'
     }
   }
 
   const getSubjectBadge = (type: string) => {
     switch (type) {
-      case 'PPLG': return 'bg-emerald-100 text-emerald-800'
-      case 'Normatif': return 'bg-amber-100 text-amber-800'
-      case 'Adaptif': return 'bg-sky-100 text-sky-800'
-      default: return 'bg-gray-100 text-gray-800'
+      case 'PPLG': return 'bg-violet-100 text-violet-800 dark:bg-violet-500/20 dark:text-violet-300 border-0'
+      case 'Normatif': return 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border-0'
+      case 'Adaptif': return 'bg-cyan-100 text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-300 border-0'
+      default: return 'bg-gray-100 text-gray-800 border-0'
+    }
+  }
+
+  const getSubjectIcon = (type: string) => {
+    switch (type) {
+      case 'PPLG': return '💻'
+      case 'Normatif': return '📚'
+      case 'Adaptif': return '🔬'
+      default: return '📖'
     }
   }
 
   if (loading) {
-    return <div className="flex items-center justify-center h-64"><Loader2 className="w-8 h-8 animate-spin text-emerald-500" /></div>
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="w-8 h-8 animate-spin text-violet-500" />
+      </div>
+    )
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-slide-up">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Kelola Kelas</h2>
-          <p className="text-sm text-gray-500 mt-1">{user?.role === 'siswa' ? 'Kelas yang Anda ikuti' : 'Kelola kelas pembelajaran'}</p>
+          <h2 className="text-2xl font-bold bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
+            Kelola Kelas
+          </h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            {user?.role === 'siswa' ? 'Kelas yang Anda ikuti' : 'Kelola kelas pembelajaran'}
+          </p>
         </div>
         <div className="flex gap-2">
           {user?.role === 'siswa' && (
-            <Button variant="outline" onClick={() => setJoinDialogOpen(true)}>
+            <Button
+              variant="outline"
+              onClick={() => setJoinDialogOpen(true)}
+              className="glass-card border-0 hover:bg-violet-500/10 hover:text-violet-500 btn-press"
+            >
               <LogIn className="w-4 h-4 mr-2" /> Gabung Kelas
             </Button>
           )}
           {(user?.role === 'admin' || user?.role === 'guru') && (
-            <Button onClick={() => setDialogOpen(true)} className="bg-emerald-600 hover:bg-emerald-700">
+            <Button
+              onClick={() => setDialogOpen(true)}
+              className="gradient-primary btn-press text-white border-0 shadow-lg hover:shadow-xl hover:shadow-violet-500/20"
+            >
               <Plus className="w-4 h-4 mr-2" /> Buat Kelas
             </Button>
           )}
@@ -179,124 +203,195 @@ export function ClassesPage() {
       </div>
 
       {/* Filter */}
-      <div className="flex gap-2 flex-wrap">
+      <div className="flex gap-2 flex-wrap animate-slide-up stagger-1">
         {['all', 'PPLG', 'Normatif', 'Adaptif'].map((type) => (
           <Button
             key={type}
             variant={subjectFilter === type ? 'default' : 'outline'}
             size="sm"
             onClick={() => setSubjectFilter(type)}
-            className={subjectFilter === type ? 'bg-emerald-600 hover:bg-emerald-700' : ''}
+            className={
+              subjectFilter === type
+                ? 'gradient-primary btn-press text-white border-0 shadow-md'
+                : 'glass-card border-0 hover:bg-violet-500/10 hover:text-violet-500'
+            }
           >
-            {type === 'all' ? 'Semua' : type}
+            {type === 'all' ? 'Semua' : (
+              <span className="flex items-center gap-1.5">
+                <span className="text-sm">{getSubjectIcon(type)}</span>
+                {type}
+              </span>
+            )}
           </Button>
         ))}
       </div>
 
       {/* Classes Grid */}
       {filteredClasses.length === 0 ? (
-        <Card>
-          <CardContent className="py-16 text-center">
-            <School className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500">Belum ada kelas</p>
+        <div className="glass-card rounded-xl p-16 text-center animate-slide-up stagger-2">
+          <div className="flex flex-col items-center gap-4">
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-500/20 to-blue-500/20 flex items-center justify-center animate-float">
+              <School className="w-10 h-10 text-violet-400" />
+            </div>
+            <div>
+              <p className="text-lg font-medium text-muted-foreground">Belum ada kelas</p>
+              <p className="text-sm text-muted-foreground/70 mt-1">Buat atau gabung ke kelas untuk memulai</p>
+            </div>
             {user?.role === 'siswa' && (
-              <Button variant="outline" className="mt-4" onClick={() => setJoinDialogOpen(true)}>
-                Gabung ke Kelas
+              <Button
+                variant="outline"
+                className="mt-2 glass-card border-0 hover:bg-violet-500/10 hover:text-violet-500 btn-press"
+                onClick={() => setJoinDialogOpen(true)}
+              >
+                <LogIn className="w-4 h-4 mr-2" /> Gabung ke Kelas
               </Button>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredClasses.map((c: any) => (
-            <Card key={c.id} className="hover:shadow-lg transition-all cursor-pointer group overflow-hidden" onClick={() => setSelectedClassId(c.id)}>
+          {filteredClasses.map((c: any, idx: number) => (
+            <div
+              key={c.id}
+              className={`glass-card hover-lift rounded-xl overflow-hidden cursor-pointer group animate-slide-up`}
+              style={{ animationDelay: `${idx * 0.06}s` }}
+              onClick={() => setSelectedClassId(c.id)}
+            >
               {/* Color bar */}
-              <div className={`h-2 bg-gradient-to-r ${getSubjectColor(c.subjectType)}`} />
+              <div className={`h-1.5 bg-gradient-to-r ${getSubjectColor(c.subjectType)}`} />
+
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
-                  <div>
-                    <CardTitle className="text-lg group-hover:text-emerald-700 transition-colors">{c.name}</CardTitle>
-                    <CardDescription className="mt-1">{c.description || 'Tidak ada deskripsi'}</CardDescription>
+                  <div className="flex-1 min-w-0">
+                    <CardTitle className="text-lg group-hover:text-violet-500 transition-colors truncate">
+                      {c.name}
+                    </CardTitle>
+                    <CardDescription className="mt-1 line-clamp-2">
+                      {c.description || 'Tidak ada deskripsi'}
+                    </CardDescription>
                   </div>
                   {(user?.role === 'admin' || c.teacherId === user?.id) && (
-                    <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setSelectedClass(c); setDeleteDialogOpen(true) }}>
-                        <Trash2 className="w-3 h-3 text-red-500" />
+                    <div className="flex gap-1 ml-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7 hover:bg-red-500/10 hover:text-red-500 transition-colors"
+                        onClick={() => { setSelectedClass(c); setDeleteDialogOpen(true) }}
+                      >
+                        <Trash2 className="w-3 h-3" />
                       </Button>
                     </div>
                   )}
                 </div>
               </CardHeader>
+
               <CardContent>
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <Badge className={getSubjectBadge(c.subjectType)}>{c.subjectType}</Badge>
-                    <button onClick={(e) => { e.stopPropagation(); copyJoinCode(c.joinCode) }} className="flex items-center gap-1 text-xs text-gray-400 hover:text-emerald-600 transition-colors">
-                      <Copy className="w-3 h-3" /> {c.joinCode}
+                    <button
+                      onClick={(e) => { e.stopPropagation(); copyJoinCode(c.joinCode) }}
+                      className="flex items-center gap-1 text-xs text-muted-foreground hover:text-violet-500 transition-colors group/code"
+                    >
+                      <Copy className="w-3 h-3 transition-transform group-hover/code:scale-110" />
+                      <span className="font-mono">{c.joinCode}</span>
                     </button>
                   </div>
-                  <div className="flex items-center gap-4 text-sm text-gray-500">
-                    <div className="flex items-center gap-1">
-                      <Users className="w-3.5 h-3.5" /> {c._count?.members || c.members?.length || 0}
+
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1 hover:text-violet-500 transition-colors">
+                      <Users className="w-3.5 h-3.5" />
+                      <span>{c._count?.members || c.members?.length || 0}</span>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <BookOpen className="w-3.5 h-3.5" /> {c._count?.materials || 0}
+                    <div className="flex items-center gap-1 hover:text-blue-500 transition-colors">
+                      <BookOpen className="w-3.5 h-3.5" />
+                      <span>{c._count?.materials || 0}</span>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <ClipboardList className="w-3.5 h-3.5" /> {c._count?.assignments || 0}
+                    <div className="flex items-center gap-1 hover:text-cyan-500 transition-colors">
+                      <ClipboardList className="w-3.5 h-3.5" />
+                      <span>{c._count?.assignments || 0}</span>
                     </div>
                   </div>
+
                   {c.teacher && (
-                    <div className="flex items-center gap-2 pt-2 border-t">
-                      <Avatar className="w-6 h-6">
-                        <AvatarFallback className="text-[10px] bg-emerald-100 text-emerald-700">{c.teacher.name?.charAt(0)}</AvatarFallback>
+                    <div className="flex items-center gap-2 pt-2 border-t border-white/10 dark:border-white/5">
+                      <Avatar className="w-6 h-6 ring-1 ring-violet-500/20">
+                        <AvatarFallback className="text-[10px] bg-violet-100 text-violet-700 dark:bg-violet-500/30 dark:text-violet-300">
+                          {c.teacher.name?.charAt(0)}
+                        </AvatarFallback>
                       </Avatar>
-                      <span className="text-xs text-gray-500">{c.teacher.name}</span>
+                      <span className="text-xs text-muted-foreground truncate">{c.teacher.name}</span>
                     </div>
                   )}
                 </div>
               </CardContent>
-            </Card>
+            </div>
           ))}
         </div>
       )}
 
       {/* Create Class Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md glass-card border-white/20 dark:border-white/10 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl">
           <DialogHeader>
-            <DialogTitle>Buat Kelas Baru</DialogTitle>
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-lg shadow-violet-500/20">
+                <Sparkles className="w-5 h-5 text-white" />
+              </div>
+              <DialogTitle className="text-lg font-bold bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
+                Buat Kelas Baru
+              </DialogTitle>
+            </div>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label>Nama Kelas</Label>
-              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Contoh: X PPLG 1" />
+            <div className="space-y-2 animate-fade-in" style={{ animationDelay: '0.05s' }}>
+              <Label className="text-sm font-medium">Nama Kelas</Label>
+              <Input
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="Contoh: X PPLG 1"
+                className="glass border-white/20 dark:border-white/10 focus:ring-2 focus:ring-violet-500/40 focus:border-violet-500/40"
+              />
             </div>
-            <div className="space-y-2">
-              <Label>Deskripsi</Label>
-              <Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Deskripsi kelas (opsional)" />
+            <div className="space-y-2 animate-fade-in" style={{ animationDelay: '0.1s' }}>
+              <Label className="text-sm font-medium">Deskripsi</Label>
+              <Input
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                placeholder="Deskripsi kelas (opsional)"
+                className="glass border-white/20 dark:border-white/10 focus:ring-2 focus:ring-violet-500/40 focus:border-violet-500/40"
+              />
             </div>
-            <div className="space-y-2">
-              <Label>Jenis Mata Pelajaran</Label>
+            <div className="space-y-2 animate-fade-in" style={{ animationDelay: '0.15s' }}>
+              <Label className="text-sm font-medium">Jenis Mata Pelajaran</Label>
               <Select value={form.subjectType} onValueChange={(v) => setForm({ ...form, subjectType: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="PPLG">PPLG</SelectItem>
-                  <SelectItem value="Normatif">Normatif</SelectItem>
-                  <SelectItem value="Adaptif">Adaptif</SelectItem>
+                <SelectTrigger className="glass border-white/20 dark:border-white/10 focus:ring-2 focus:ring-violet-500/40">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="glass-card border-0">
+                  <SelectItem value="PPLG">💻 PPLG</SelectItem>
+                  <SelectItem value="Normatif">📚 Normatif</SelectItem>
+                  <SelectItem value="Adaptif">🔬 Adaptif</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <Label>Tahun Ajaran</Label>
-                <Input value={form.academicYear} onChange={(e) => setForm({ ...form, academicYear: e.target.value })} placeholder="2024/2025" />
+              <div className="space-y-2 animate-fade-in" style={{ animationDelay: '0.2s' }}>
+                <Label className="text-sm font-medium">Tahun Ajaran</Label>
+                <Input
+                  value={form.academicYear}
+                  onChange={(e) => setForm({ ...form, academicYear: e.target.value })}
+                  placeholder="2024/2025"
+                  className="glass border-white/20 dark:border-white/10 focus:ring-2 focus:ring-violet-500/40 focus:border-violet-500/40"
+                />
               </div>
-              <div className="space-y-2">
-                <Label>Semester</Label>
+              <div className="space-y-2 animate-fade-in" style={{ animationDelay: '0.25s' }}>
+                <Label className="text-sm font-medium">Semester</Label>
                 <Select value={form.semester} onValueChange={(v) => setForm({ ...form, semester: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
+                  <SelectTrigger className="glass border-white/20 dark:border-white/10 focus:ring-2 focus:ring-violet-500/40">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="glass-card border-0">
                     <SelectItem value="1">Semester 1</SelectItem>
                     <SelectItem value="2">Semester 2</SelectItem>
                     <SelectItem value="3">Semester 3</SelectItem>
@@ -306,11 +401,13 @@ export function ClassesPage() {
               </div>
             </div>
             {user?.role === 'admin' && (
-              <div className="space-y-2">
-                <Label>Guru Pengampu</Label>
+              <div className="space-y-2 animate-fade-in" style={{ animationDelay: '0.3s' }}>
+                <Label className="text-sm font-medium">Guru Pengampu</Label>
                 <Select value={form.teacherId} onValueChange={(v) => setForm({ ...form, teacherId: v })}>
-                  <SelectTrigger><SelectValue placeholder="Pilih Guru" /></SelectTrigger>
-                  <SelectContent>
+                  <SelectTrigger className="glass border-white/20 dark:border-white/10 focus:ring-2 focus:ring-violet-500/40">
+                    <SelectValue placeholder="Pilih Guru" />
+                  </SelectTrigger>
+                  <SelectContent className="glass-card border-0">
                     {gurus.map((g: any) => (
                       <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>
                     ))}
@@ -319,9 +416,9 @@ export function ClassesPage() {
               </div>
             )}
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>Batal</Button>
-            <Button onClick={handleSave} disabled={saving || !form.name} className="bg-emerald-600 hover:bg-emerald-700">
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setDialogOpen(false)} className="glass border-white/20 dark:border-white/10">Batal</Button>
+            <Button onClick={handleSave} disabled={saving || !form.name} className="gradient-primary btn-press text-white border-0 shadow-lg hover:shadow-xl hover:shadow-violet-500/20">
               {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               Buat Kelas
             </Button>
@@ -331,26 +428,33 @@ export function ClassesPage() {
 
       {/* Join Class Dialog */}
       <Dialog open={joinDialogOpen} onOpenChange={setJoinDialogOpen}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="sm:max-w-sm glass-card border-white/20 dark:border-white/10 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl">
           <DialogHeader>
-            <DialogTitle>Gabung Kelas</DialogTitle>
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                <LogIn className="w-5 h-5 text-white" />
+              </div>
+              <DialogTitle className="text-lg font-bold bg-gradient-to-r from-cyan-600 via-blue-600 to-violet-600 bg-clip-text text-transparent">
+                Gabung Kelas
+              </DialogTitle>
+            </div>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label>Kode Kelas</Label>
+            <div className="space-y-2 animate-fade-in" style={{ animationDelay: '0.05s' }}>
+              <Label className="text-sm font-medium">Kode Kelas</Label>
               <Input
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                 placeholder="Masukkan 6 karakter kode kelas"
                 maxLength={6}
-                className="text-center text-lg tracking-widest font-mono"
+                className="text-center text-lg tracking-widest font-mono glass border-white/20 dark:border-white/10 focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500/40"
               />
-              <p className="text-xs text-gray-500">Minta kode kelas dari guru Anda</p>
+              <p className="text-xs text-muted-foreground">Minta kode kelas dari guru Anda</p>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setJoinDialogOpen(false)}>Batal</Button>
-            <Button onClick={handleJoin} disabled={saving || !joinCode.trim()} className="bg-emerald-600 hover:bg-emerald-700">
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setJoinDialogOpen(false)} className="glass border-white/20 dark:border-white/10">Batal</Button>
+            <Button onClick={handleJoin} disabled={saving || !joinCode.trim()} className="gradient-accent btn-press text-white border-0 shadow-lg hover:shadow-xl hover:shadow-cyan-500/20">
               {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               Gabung
             </Button>
@@ -360,16 +464,21 @@ export function ClassesPage() {
 
       {/* Delete Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="glass-card border-white/20 dark:border-white/10 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Hapus Kelas</AlertDialogTitle>
-            <AlertDialogDescription>
-              Apakah Anda yakin ingin menghapus kelas <strong>{selectedClass?.name}</strong>? Semua materi, tugas, dan data terkait akan ikut terhapus.
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center shadow-lg shadow-red-500/20">
+                <Trash2 className="w-5 h-5 text-white" />
+              </div>
+              <AlertDialogTitle className="text-lg font-bold">Hapus Kelas</AlertDialogTitle>
+            </div>
+            <AlertDialogDescription className="text-muted-foreground">
+              Apakah Anda yakin ingin menghapus kelas <strong className="text-foreground">{selectedClass?.name}</strong>? Semua materi, tugas, dan data terkait akan ikut terhapus.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Batal</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700">Hapus</AlertDialogAction>
+          <AlertDialogFooter className="gap-2">
+            <AlertDialogCancel className="glass border-white/20 dark:border-white/10">Batal</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="bg-gradient-to-r from-red-500 to-rose-600 btn-press text-white border-0 shadow-lg hover:shadow-xl hover:shadow-red-500/20">Hapus</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

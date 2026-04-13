@@ -11,7 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
-import { ClipboardList, Plus, Clock, Loader2, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react'
+import { ClipboardList, Plus, Clock, Loader2, CheckCircle2, AlertCircle, ArrowRight, BookOpen, Sparkles, Users, Trophy } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 
 export function AssignmentsPage() {
@@ -71,90 +71,238 @@ export function AssignmentsPage() {
     const now = new Date()
     const dl = new Date(deadline)
     const diff = dl.getTime() - now.getTime()
-    if (diff < 0) return { label: 'Sudah deadline', color: 'bg-red-100 text-red-800', icon: <AlertCircle className="w-3.5 h-3.5" /> }
-    if (diff < 3 * 24 * 60 * 60 * 1000) return { label: `${Math.ceil(diff / (24*60*60*1000))} hari lagi`, color: 'bg-amber-100 text-amber-800', icon: <Clock className="w-3.5 h-3.5" /> }
-    return { label: `${Math.ceil(diff / (24*60*60*1000))} hari lagi`, color: 'bg-green-100 text-green-800', icon: <CheckCircle2 className="w-3.5 h-3.5" /> }
+    if (diff < 0) return {
+      label: 'Sudah deadline',
+      color: 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300',
+      borderColor: 'border-l-rose-500',
+      icon: <AlertCircle className="w-3.5 h-3.5" />,
+      gradient: 'bg-gradient-to-r from-rose-500 to-red-500',
+    }
+    if (diff < 3 * 24 * 60 * 60 * 1000) return {
+      label: `${Math.ceil(diff / (24*60*60*1000))} hari lagi`,
+      color: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+      borderColor: 'border-l-amber-500',
+      icon: <Clock className="w-3.5 h-3.5" />,
+      gradient: 'bg-gradient-to-r from-amber-500 to-orange-500',
+    }
+    return {
+      label: `${Math.ceil(diff / (24*60*60*1000))} hari lagi`,
+      color: 'bg-green-100 text-green-800 dark:bg-green-500/20 dark:text-green-300',
+      borderColor: 'border-l-green-500',
+      icon: <CheckCircle2 className="w-3.5 h-3.5" />,
+      gradient: 'bg-gradient-to-r from-green-500 to-green-600',
+    }
   }
 
-  if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="w-8 h-8 animate-spin text-emerald-500" /></div>
+  if (loading) return (
+    <div className="flex items-center justify-center h-64">
+      <Loader2 className="w-8 h-8 animate-spin text-violet-500" />
+    </div>
+  )
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div className="space-y-6 animate-fade-in">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-slide-up">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Tugas</h2>
-          <p className="text-sm text-gray-500 mt-1">{user?.role === 'siswa' ? 'Tugas yang perlu dikerjakan' : 'Kelola tugas pembelajaran'}</p>
+          <h2 className="text-2xl font-bold bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
+            Tugas
+          </h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            {user?.role === 'siswa' ? 'Tugas yang perlu dikerjakan' : 'Kelola tugas pembelajaran'}
+          </p>
         </div>
         {(user?.role === 'admin' || user?.role === 'guru') && (
-          <Button onClick={() => setDialogOpen(true)} className="bg-emerald-600 hover:bg-emerald-700">
+          <Button
+            onClick={() => setDialogOpen(true)}
+            className="gradient-primary text-white btn-press hover:opacity-90"
+          >
             <Plus className="w-4 h-4 mr-2" /> Buat Tugas
           </Button>
         )}
       </div>
 
-      <Select value={classFilter} onValueChange={setClassFilter}>
-        <SelectTrigger className="w-full sm:w-56"><SelectValue placeholder="Filter Kelas" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">Semua Kelas</SelectItem>
-          {classes.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-        </SelectContent>
-      </Select>
+      {/* Filter */}
+      <div className="animate-slide-up stagger-1">
+        <Select value={classFilter} onValueChange={setClassFilter}>
+          <SelectTrigger className="w-full sm:w-56 glass border-white/20 dark:border-white/10 focus:border-violet-500 focus:ring-violet-500/20">
+            <SelectValue placeholder="Filter Kelas" />
+          </SelectTrigger>
+          <SelectContent className="glass-strong border-white/20 dark:border-white/10">
+            <SelectItem value="all">Semua Kelas</SelectItem>
+            {classes.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
 
+      {/* Content */}
       {filtered.length === 0 ? (
-        <Card><CardContent className="py-16 text-center"><ClipboardList className="w-12 h-12 text-gray-300 mx-auto mb-4" /><p className="text-gray-500">Belum ada tugas</p></CardContent></Card>
+        <div className="glass-card rounded-xl py-16 text-center animate-slide-up stagger-2">
+          <div className="flex flex-col items-center gap-3">
+            <div className="gradient-primary text-white w-14 h-14 rounded-2xl flex items-center justify-center animate-float">
+              <ClipboardList className="w-7 h-7" />
+            </div>
+            <p className="text-muted-foreground">Belum ada tugas</p>
+            <p className="text-xs text-muted-foreground/60">Tugas yang dibuat akan muncul di sini</p>
+          </div>
+        </div>
       ) : (
         <div className="space-y-3">
-          {filtered.map((a: any) => {
+          {filtered.map((a: any, idx: number) => {
             const dl = getDeadlineStatus(a.deadline)
             return (
-              <Card key={a.id} className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSelectedAssignmentId(a.id)}>
-                <CardContent className="p-5">
+              <div
+                key={a.id}
+                className={`glass-card hover-lift rounded-xl border-l-4 ${dl.borderColor} cursor-pointer animate-slide-up stagger-${Math.min((idx % 8) + 1, 8)} transition-all`}
+                onClick={() => setSelectedAssignmentId(a.id)}
+              >
+                <div className="p-5">
                   <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-lg bg-sky-50 flex items-center justify-center shrink-0">
-                      <ClipboardList className="w-5 h-5 text-sky-600" />
+                    {/* Icon with gradient */}
+                    <div className={`${dl.gradient} text-white w-11 h-11 rounded-xl flex items-center justify-center shrink-0`}>
+                      <ClipboardList className="w-5 h-5" />
                     </div>
+
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h3 className="font-semibold text-gray-900">{a.title}</h3>
-                          <p className="text-sm text-gray-500 mt-0.5 line-clamp-1">{a.description}</p>
+                        <div className="min-w-0">
+                          <h3 className="font-semibold text-foreground truncate">{a.title}</h3>
+                          <p className="text-sm text-muted-foreground mt-0.5 line-clamp-1">{a.description}</p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-gray-400 shrink-0 mt-1" />
+                        <ArrowRight className="w-4 h-4 text-muted-foreground/50 shrink-0 mt-1 group-hover:translate-x-1 transition-transform" />
                       </div>
-                      <div className="flex flex-wrap items-center gap-3 mt-3">
-                        <Badge className={dl.color}>{dl.icon} {dl.label}</Badge>
-                        <span className="text-xs text-gray-400">{a.class?.name}</span>
-                        {a.subject && <Badge variant="outline" className="text-xs">{a.subject.name}</Badge>}
-                        <span className="text-xs text-gray-400">Skor: {a.maxScore}</span>
+
+                      <div className="flex flex-wrap items-center gap-2 mt-3">
+                        {/* Deadline badge */}
+                        <Badge className={`${dl.color} border-0 font-medium gap-1`}>
+                          {dl.icon} {dl.label}
+                        </Badge>
+
+                        {/* Class */}
+                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground bg-white/5 dark:bg-white/5 px-2 py-1 rounded-md">
+                          <BookOpen className="w-3 h-3" />
+                          {a.class?.name}
+                        </span>
+
+                        {/* Subject */}
+                        {a.subject && (
+                          <Badge variant="outline" className="text-xs border-violet-300 dark:border-violet-600 text-violet-700 dark:text-violet-300">
+                            <Sparkles className="w-3 h-3 mr-1" />
+                            {a.subject.name}
+                          </Badge>
+                        )}
+
+                        {/* Max Score */}
+                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground bg-white/5 dark:bg-white/5 px-2 py-1 rounded-md">
+                          <Trophy className="w-3 h-3" />
+                          {a.maxScore}
+                        </span>
+
+                        {/* Submission count (guru/admin only) */}
                         {(user?.role === 'guru' || user?.role === 'admin') && (
-                          <span className="text-xs text-gray-400">{a._count?.submissions || 0} pengumpulan</span>
+                          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground bg-white/5 dark:bg-white/5 px-2 py-1 rounded-md">
+                            <Users className="w-3 h-3" />
+                            {a._count?.submissions || 0} pengumpulan
+                          </span>
                         )}
                       </div>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             )
           })}
         </div>
       )}
 
+      {/* Create Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader><DialogTitle>Buat Tugas Baru</DialogTitle></DialogHeader>
-          <div className="space-y-4 py-2 max-h-[60vh] overflow-y-auto">
-            <div className="space-y-2"><Label>Judul</Label><Input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Judul tugas" /></div>
-            <div className="space-y-2"><Label>Deskripsi</Label><Textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Deskripsi tugas..." rows={4} /></div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2"><Label>Deadline</Label><Input type="datetime-local" value={form.deadline} onChange={e => setForm({ ...form, deadline: e.target.value })} /></div>
-              <div className="space-y-2"><Label>Skor Maks</Label><Input type="number" value={form.maxScore} onChange={e => setForm({ ...form, maxScore: e.target.value })} /></div>
+        <DialogContent className="sm:max-w-lg glass-card border-white/20 dark:border-white/10">
+          <DialogHeader>
+            <DialogTitle className="bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent text-xl">
+              Buat Tugas Baru
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2 max-h-[60vh] overflow-y-auto custom-scrollbar">
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Judul</Label>
+              <Input
+                value={form.title}
+                onChange={e => setForm({ ...form, title: e.target.value })}
+                placeholder="Judul tugas"
+                className="glass border-white/20 dark:border-white/10 focus:border-violet-500 focus:ring-violet-500/20 transition-all"
+              />
             </div>
-            <div className="space-y-2"><Label>Kelas</Label><Select value={form.classId} onValueChange={v => setForm({ ...form, classId: v })}><SelectTrigger><SelectValue placeholder="Pilih Kelas" /></SelectTrigger><SelectContent>{classes.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></div>
-            <div className="space-y-2"><Label>Mata Pelajaran</Label><Select value={form.subjectId} onValueChange={v => setForm({ ...form, subjectId: v })}><SelectTrigger><SelectValue placeholder="Pilih Mapel" /></SelectTrigger><SelectContent><SelectItem value="">Tidak ada</SelectItem>{subjects.map((s: any) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Deskripsi</Label>
+              <Textarea
+                value={form.description}
+                onChange={e => setForm({ ...form, description: e.target.value })}
+                placeholder="Deskripsi tugas..."
+                rows={4}
+                className="glass border-white/20 dark:border-white/10 focus:border-violet-500 focus:ring-violet-500/20 transition-all resize-none"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Deadline</Label>
+                <Input
+                  type="datetime-local"
+                  value={form.deadline}
+                  onChange={e => setForm({ ...form, deadline: e.target.value })}
+                  className="glass border-white/20 dark:border-white/10 focus:border-violet-500 focus:ring-violet-500/20 transition-all"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Skor Maks</Label>
+                <Input
+                  type="number"
+                  value={form.maxScore}
+                  onChange={e => setForm({ ...form, maxScore: e.target.value })}
+                  className="glass border-white/20 dark:border-white/10 focus:border-violet-500 focus:ring-violet-500/20 transition-all"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Kelas</Label>
+              <Select value={form.classId} onValueChange={v => setForm({ ...form, classId: v })}>
+                <SelectTrigger className="glass border-white/20 dark:border-white/10 focus:border-violet-500 focus:ring-violet-500/20">
+                  <SelectValue placeholder="Pilih Kelas" />
+                </SelectTrigger>
+                <SelectContent className="glass-strong border-white/20 dark:border-white/10">
+                  {classes.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Mata Pelajaran</Label>
+              <Select value={form.subjectId} onValueChange={v => setForm({ ...form, subjectId: v })}>
+                <SelectTrigger className="glass border-white/20 dark:border-white/10 focus:border-violet-500 focus:ring-violet-500/20">
+                  <SelectValue placeholder="Pilih Mapel" />
+                </SelectTrigger>
+                <SelectContent className="glass-strong border-white/20 dark:border-white/10">
+                  <SelectItem value="">Tidak ada</SelectItem>
+                  {subjects.map((s: any) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>Batal</Button>
-            <Button onClick={handleSave} disabled={saving || !form.title || !form.classId || !form.deadline} className="bg-emerald-600 hover:bg-emerald-700">{saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Buat</Button>
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setDialogOpen(false)}
+              className="glass border-white/20 dark:border-white/10 hover:bg-white/10 dark:hover:bg-white/5"
+            >
+              Batal
+            </Button>
+            <Button
+              onClick={handleSave}
+              disabled={saving || !form.title || !form.classId || !form.deadline}
+              className="gradient-primary text-white btn-press hover:opacity-90"
+            >
+              {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Buat
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

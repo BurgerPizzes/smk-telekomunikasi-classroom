@@ -38,7 +38,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   login: async (email: string, password: string) => {
     set({ isLoading: true })
     try {
-      const res = await fetch('/api/auth/callback/credentials', {
+      const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -49,19 +49,22 @@ export const useAuthStore = create<AuthState>((set) => ({
         return false
       }
 
-      // Fetch user data
-      const userRes = await fetch(`/api/me?email=${encodeURIComponent(email)}`)
-      if (userRes.ok) {
-        const userData = await userRes.json()
+      const userData = await res.json()
+      // Also fetch full user data with class memberships
+      const fullRes = await fetch(`/api/me?email=${encodeURIComponent(email)}`)
+      if (fullRes.ok) {
+        const fullUserData = await fullRes.json()
+        set({ user: fullUserData, isAuthenticated: true, isLoading: false })
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('lms_user', JSON.stringify(fullUserData))
+        }
+      } else {
         set({ user: userData, isAuthenticated: true, isLoading: false })
         if (typeof window !== 'undefined') {
           localStorage.setItem('lms_user', JSON.stringify(userData))
         }
-        return true
       }
-      
-      set({ isLoading: false })
-      return false
+      return true
     } catch {
       set({ isLoading: false })
       return false

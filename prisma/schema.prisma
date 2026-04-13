@@ -156,7 +156,7 @@ model Announcement {
 
 model Discussion {
   id        String    @id @default(cuid())
-  title     String
+  title     String?
   content   String
   classId   String
   authorId  String

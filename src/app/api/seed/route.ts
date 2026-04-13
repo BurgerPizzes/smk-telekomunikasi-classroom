@@ -324,6 +324,7 @@ export async function POST() {
 
     await db.discussion.create({
       data: {
+        title: "Re: Cara mengatasi error pada Python?",
         content: "Itu karena kamu mencoba menjumlahkan tipe data yang berbeda. Gunakan int() atau str() untuk konversi tipe data terlebih dahulu. Contoh: int('5') + 3",
         classId: class1.id,
         authorId: guru1.id,
