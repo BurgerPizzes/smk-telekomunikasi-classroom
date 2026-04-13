@@ -1,0 +1,191 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String
+  name          String
+  role          String    @default("siswa") // admin, guru, siswa
+  nipNis        String?   // NIP for guru, NIS for siswa
+  phone         String?
+  avatar        String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  classMemberships  ClassUser[]
+  taughtClasses     Class[]      @relation("ClassTeacher")
+  materials         Material[]
+  assignments       Assignment[]
+  announcements     Announcement[]
+  submissions       Submission[]
+  discussions       Discussion[]
+  gradesGiven       Grade[]      @relation("GradeGivenBy")
+  gradesReceived    Grade[]      @relation("GradeReceivedBy")
+}
+
+model Class {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  joinCode    String    @unique
+  subjectType String    @default("PPLG") // PPLG, Normatif, Adaptif
+  academicYear String?
+  semester     String?
+  teacherId   String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  teacher     User        @relation("ClassTeacher", fields: [teacherId], references: [id])
+  members     ClassUser[]
+  materials   Material[]
+  assignments Assignment[]
+  announcements Announcement[]
+  discussions Discussion[]
+}
+
+model ClassUser {
+  id        String   @id @default(cuid())
+  classId   String
+  userId    String
+  role      String   @default("siswa") // guru, siswa
+  joinedAt  DateTime @default(now())
+
+  // Relations
+  class     Class    @relation(fields: [classId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([classId, userId])
+}
+
+model Subject {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  type        String   // PPLG, Normatif, Adaptif
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  materials   Material[]
+  assignments Assignment[]
+}
+
+model Material {
+  id          String   @id @default(cuid())
+  title       String
+  content     String?  // text content
+  fileUrl     String?  // PDF or other file URL
+  videoUrl    String?  // video URL
+  type        String   @default("text") // text, pdf, video
+  classId     String
+  subjectId   String?
+  uploaderId  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  class       Class    @relation(fields: [classId], references: [id])
+  subject     Subject? @relation(fields: [subjectId], references: [id])
+  uploader    User     @relation(fields: [uploaderId], references: [id])
+}
+
+model Assignment {
+  id          String    @id @default(cuid())
+  title       String
+  description String
+  deadline    DateTime
+  classId     String
+  subjectId   String?
+  creatorId   String
+  maxScore    Float     @default(100)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  class       Class     @relation(fields: [classId], references: [id])
+  subject     Subject?  @relation(fields: [subjectId], references: [id])
+  creator     User      @relation(fields: [creatorId], references: [id])
+  submissions Submission[]
+  grades      Grade[]
+}
+
+model Submission {
+  id           String   @id @default(cuid())
+  assignmentId String
+  studentId    String
+  content      String?  // text answer
+  fileUrl      String?  // uploaded file
+  status       String   @default("submitted") // submitted, graded, late
+  submittedAt  DateTime @default(now())
+  gradedAt     DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  assignment   Assignment @relation(fields: [assignmentId], references: [id])
+  student      User       @relation(fields: [studentId], references: [id])
+  grade        Grade?
+}
+
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  classId   String?
+  authorId  String
+  priority  String   @default("normal") // normal, important, urgent
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  class     Class?   @relation(fields: [classId], references: [id])
+  author    User     @relation(fields: [authorId], references: [id])
+}
+
+model Discussion {
+  id        String    @id @default(cuid())
+  title     String
+  content   String
+  classId   String
+  authorId  String
+  parentId  String?   // for replies
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // Relations
+  class     Class      @relation(fields: [classId], references: [id])
+  author    User       @relation(fields: [authorId], references: [id])
+  parent    Discussion?  @relation("DiscussionReplies", fields: [parentId], references: [id])
+  replies   Discussion[] @relation("DiscussionReplies")
+}
+
+model Grade {
+  id           String   @id @default(cuid())
+  submissionId String   @unique
+  score        Float
+  feedback     String?
+  gradedById   String
+  studentId    String
+  assignmentId String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  submission   Submission @relation(fields: [submissionId], references: [id])
+  gradedBy     User       @relation("GradeGivenBy", fields: [gradedById], references: [id])
+  student      User       @relation("GradeReceivedBy", fields: [studentId], references: [id])
+  assignment   Assignment @relation(fields: [assignmentId], references: [id])
+}
+
